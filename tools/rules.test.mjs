@@ -1,0 +1,66 @@
+import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
+import { readFileSync } from 'fs';
+import { createHash } from 'crypto';
+import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, collection, serverTimestamp } from 'firebase/firestore';
+
+const H = (k, c) => createHash('sha256').update('amigo:' + k + ':' + c).digest('hex');
+const env = await initializeTestEnvironment({ projectId: 'demo-rules', firestore: { rules: readFileSync('test.rules', 'utf8'), host: '127.0.0.1', port: 8080 } });
+const anon = uid => env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+const admin = env.authenticatedContext('adm', { email: 'admin@example.com', email_verified: true }).firestore();
+const fake = env.authenticatedContext('bad', { email: 'other@example.com', email_verified: true }).firestore();
+const nobody = env.unauthenticatedContext().firestore();
+let pass = 0, failN = 0;
+async function t(name, p) { try { await p; pass++; } catch (e) { failN++; console.log('FAIL:', name, e.message.split('\n')[0]); } }
+
+const join = (db, uid, key, name, code) => { const b = writeBatch(db);
+  b.set(doc(db, 'names', key), { name, wish: '', createdAt: serverTimestamp() });
+  b.set(doc(db, 'secrets', key), { hash: H(key, code) });
+  b.set(doc(db, 'sessions', uid), { key, code }); return b.commit(); };
+
+const a = anon('ua'), b = anon('ub'), c = anon('uc'), a2 = anon('ua2');
+await t('A joins', assertSucceeds(join(a, 'ua', 'ana', 'Ana', 'abcd')));
+await t('B dup name refused', assertFails(join(b, 'ub', 'ana', 'Ana', 'zzzz')));
+await t('B joins', assertSucceeds(join(b, 'ub', 'bia', 'Bia', 'bbbb')));
+await t('C joins', assertSucceeds(join(c, 'uc', 'caio', 'Caio', 'cccc')));
+await t('name without secret refused', assertFails(setDoc(doc(c, 'names', 'x'), { name: 'X', wish: '', createdAt: serverTimestamp() })));
+await t('unauth join refused', assertFails(join(nobody, 'zz', 'dan', 'Dan', 'dddd')));
+await t('public reads names', assertSucceeds(getDocs(collection(nobody, 'names'))));
+await t('nobody reads secrets', assertFails(getDoc(doc(admin, 'secrets', 'ana'))));
+await t('A edits own wish', assertSucceeds(updateDoc(doc(a, 'names', 'ana'), { wish: 'livros' })));
+await t('A cannot edit B wish', assertFails(updateDoc(doc(a, 'names', 'bia'), { wish: 'x' })));
+await t('A cannot rename self', assertFails(updateDoc(doc(a, 'names', 'ana'), { name: 'Hacker' })));
+await t('wrong code login refused', assertFails(setDoc(doc(a2, 'sessions', 'ua2'), { key: 'ana', code: 'nope' })));
+await t('session for other uid refused', assertFails(setDoc(doc(a2, 'sessions', 'ua'), { key: 'ana', code: 'abcd' })));
+await t('right code login on 2nd device', assertSucceeds(setDoc(doc(a2, 'sessions', 'ua2'), { key: 'ana', code: 'abcd' })));
+await t('2nd device edits wish', assertSucceeds(updateDoc(doc(a2, 'names', 'ana'), { wish: 'livros e chá' })));
+await t('fake admin cannot draw', assertFails(setDoc(doc(fake, 'matches', 'ana'), { receiverKey: 'bia' })));
+await t('participant cannot draw', assertFails(setDoc(doc(a, 'matches', 'ana'), { receiverKey: 'bia' })));
+await t('participant cannot change state', assertFails(setDoc(doc(a, 'state', 'main'), { drawn: true })));
+await t('admin draws', assertSucceeds((async () => { const w = writeBatch(admin);
+  w.set(doc(admin, 'matches', 'ana'), { receiverKey: 'bia', receiverName: 'Bia' });
+  w.set(doc(admin, 'matches', 'bia'), { receiverKey: 'caio', receiverName: 'Caio' });
+  w.set(doc(admin, 'matches', 'caio'), { receiverKey: 'ana', receiverName: 'Ana' });
+  w.set(doc(admin, 'state', 'main'), { signupOpen: true, drawn: true }); await w.commit(); })()));
+await t('A reads own match', assertSucceeds(getDoc(doc(a, 'matches', 'ana'))));
+await t('A 2nd device reads own match', assertSucceeds(getDoc(doc(a2, 'matches', 'ana'))));
+await t('A cannot read B match', assertFails(getDoc(doc(a, 'matches', 'bia'))));
+await t('A cannot list matches', assertFails(getDocs(collection(a, 'matches'))));
+await t('unauth cannot read match', assertFails(getDoc(doc(nobody, 'matches', 'ana'))));
+await t('admin lists matches', assertSucceeds(getDocs(collection(admin, 'matches'))));
+await t('A cannot leave after draw', assertFails(deleteDoc(doc(a, 'names', 'ana'))));
+const d = anon('ud');
+await t('late join after draw (open)', assertSucceeds(join(d, 'ud', 'dani', 'Dani', 'dddd')));
+await t('admin closes signup', assertSucceeds(setDoc(doc(admin, 'state', 'main'), { signupOpen: false }, { merge: true })));
+const e = anon('ue');
+await t('join refused when closed', assertFails(join(e, 'ue', 'edu', 'Edu', 'eeee')));
+await t('admin removes person', assertSucceeds((async () => { const w = writeBatch(admin);
+  w.delete(doc(admin, 'names', 'dani')); w.delete(doc(admin, 'secrets', 'dani')); await w.commit(); })()));
+await t('admin reopens', assertSucceeds(setDoc(doc(admin, 'state', 'main'), { signupOpen: true }, { merge: true })));
+// stale session: dani removed, someone new takes the name "Dani" -> old device must not see new Dani's match
+const f = anon('uf');
+await t('new Dani joins', assertSucceeds(join(f, 'uf', 'dani', 'Dani', 'ffff')));
+await t('admin gives new Dani a match', assertSucceeds(setDoc(doc(admin, 'matches', 'dani'), { receiverKey: 'ana' })));
+await t('old Dani device cannot read it', assertFails(getDoc(doc(d, 'matches', 'dani'))));
+await t('new Dani reads it', assertSucceeds(getDoc(doc(f, 'matches', 'dani'))));
+console.log(`\n${pass} passed, ${failN} failed`);
+await env.cleanup(); process.exit(failN ? 1 : 0);
