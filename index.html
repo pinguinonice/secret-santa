@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Secret Santa</title>
-<meta name="claude:search" content="A Secret Santa sign-up and gift draw. Participants enter their name to join, then see who they buy a present for once the organizer runs the draw. The organizer sees everyone who joined, removes entries and draws names so nobody gets themselves. Festive red page with a large paper gift tag, like a gift exchange or Wichteln.">
+<title>Amigo Secreto</title>
+<meta name="claude:search" content="Inscrição e sorteio de Amigo Secreto. Os participantes digitam o nome para entrar e, depois do sorteio feito pelo organizador, veem para quem vão dar presente. O organizador vê todos os inscritos, remove entradas e sorteia os nomes sem que ninguém tire a si mesmo. Página vermelha natalina com uma grande etiqueta de presente, como um Secret Santa ou troca de presentes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -65,68 +65,68 @@ footer{padding:24px max(5vw,16px) 40px;font-size:14px;opacity:.85}
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <h1>Secret Santa</h1>
-  <p>Put your name in the hat. Once everyone has joined, the organizer draws names and this page shows you who you're buying a present for. Only you can see your match.</p>
+  <h1>Amigo Secreto</h1>
+  <p>Coloque seu nome no sorteio. Quando todos tiverem entrado, o organizador sorteia os nomes e esta página mostra quem é o seu amigo secreto. Só você vê quem tirou.</p>
 </div></header>
 
 <div class="band"><div class="wrap">
 <main>
   <section class="tag" aria-live="polite">
-    <div id="v-loading"><h2>Opening the hat…</h2><p class="muted" id="loadNote">Loading the sign-up list.</p></div>
+    <div id="v-loading"><h2>Abrindo o sorteio…</h2><p class="muted" id="loadNote">Carregando a lista de inscritos.</p></div>
 
     <div id="v-join" hidden>
-      <h2>Join the draw</h2>
-      <p class="muted">Use the name the others know you by. Each name can only be in the hat once.</p>
+      <h2>Participe do sorteio</h2>
+      <p class="muted">Use o nome pelo qual os outros te conhecem. Cada nome só pode entrar uma vez.</p>
       <form id="joinForm" novalidate>
-        <label for="nameIn">Your name</label>
+        <label for="nameIn">Seu nome</label>
         <input id="nameIn" maxlength="60" autocomplete="name" required>
-        <label for="wishIn">Wish list or hints <span class="muted">(optional)</span></label>
-        <textarea id="wishIn" maxlength="500" placeholder="Sizes, hobbies, things you'd love or definitely don't want"></textarea>
-        <div class="row"><button id="joinBtn" type="submit">Put my name in the hat</button></div>
+        <label for="wishIn">Lista de desejos ou dicas <span class="muted">(opcional)</span></label>
+        <textarea id="wishIn" maxlength="500" placeholder="Tamanhos, hobbies, coisas que você adoraria ou que não quer de jeito nenhum"></textarea>
+        <div class="row"><button id="joinBtn" type="submit">Entrar no sorteio</button></div>
       </form>
       <div class="msg" id="joinMsg"></div>
     </div>
 
     <div id="v-wait" hidden>
-      <p class="muted">You're in the hat as</p>
+      <p class="muted">Você está no sorteio como</p>
       <div class="big" id="myName"></div>
-      <p>The organizer hasn't drawn names yet. Come back to this page after the draw to see who you're buying for.</p>
-      <label for="wishEdit">Your wish list or hints</label>
+      <p>O organizador ainda não fez o sorteio. Volte a esta página depois do sorteio para ver quem você tirou.</p>
+      <label for="wishEdit">Sua lista de desejos ou dicas</label>
       <textarea id="wishEdit" maxlength="500"></textarea>
       <div class="row">
-        <button id="saveWish" type="button">Save wish list</button>
-        <button id="leaveBtn" type="button" class="alt">Take my name out</button>
+        <button id="saveWish" type="button">Salvar lista de desejos</button>
+        <button id="leaveBtn" type="button" class="alt">Sair do sorteio</button>
       </div>
       <div class="msg" id="waitMsg"></div>
     </div>
 
     <div id="v-match" hidden>
-      <p class="muted">You're buying a present for</p>
+      <p class="muted">Seu amigo secreto é</p>
       <div class="big" id="matchName"></div>
-      <div id="matchWishBox"><p class="muted" style="margin-bottom:0">Their wish list</p><p id="matchWish" style="white-space:pre-wrap;margin-top:4px"></p></div>
-      <p class="muted">Keep it secret!</p>
+      <div id="matchWishBox"><p class="muted" style="margin-bottom:0">Lista de desejos</p><p id="matchWish" style="white-space:pre-wrap;margin-top:4px"></p></div>
+      <p class="muted">Guarde segredo!</p>
     </div>
 
     <div id="v-closed" hidden>
-      <h2>The names have been drawn</h2>
-      <p>The draw happened without you, so you don't have anyone to buy for. Ask the organizer if you'd like to be added.</p>
+      <h2>O sorteio já foi feito</h2>
+      <p>O sorteio aconteceu sem você, então você não tem amigo secreto. Fale com o organizador se quiser ser incluído.</p>
     </div>
 
     <div id="v-readonly" hidden>
-      <h2>You can look but not join yet</h2>
-      <p>Your access to this page is view-only. Ask the organizer to give you Contributor access, then reload.</p>
+      <h2>Você pode ver, mas ainda não pode participar</h2>
+      <p>Seu acesso a esta página é só de visualização. Peça ao organizador acesso de Colaborador (Contributor) e recarregue a página.</p>
     </div>
 
     <div id="v-off" hidden>
-      <h2>Sign-up isn't available here</h2>
-      <p>Open this page from its claude.ai link while signed in to Claude to join the draw.</p>
+      <h2>A inscrição não está disponível aqui</h2>
+      <p>Abra esta página pelo link do claude.ai, com login no Claude, para participar.</p>
     </div>
   </section>
 
   <aside>
-    <h3>In the hat</h3>
+    <h3>No sorteio</h3>
     <div class="count" id="count">0</div>
-    <div id="countLabel">people have joined</div>
+    <div id="countLabel">pessoas entraram</div>
     <ul class="people" id="people"></ul>
     <p id="statusLine" style="margin-top:18px"></p>
   </aside>
@@ -134,24 +134,24 @@ footer{padding:24px max(5vw,16px) 40px;font-size:14px;opacity:.85}
 </div></div>
 
 <section class="band admin" id="admin" hidden><div class="wrap">
-  <h2>Organizer</h2>
-  <p>Only you and people with editor access see this section. Everyone gets their own match and nobody draws themselves.</p>
+  <h2>Organizador</h2>
+  <p>Só você e quem tem acesso de editor veem esta seção. Cada pessoa recebe um amigo secreto e ninguém tira a si mesmo.</p>
   <div class="row">
-    <button id="drawBtn" type="button">Draw names</button>
-    <button id="redrawBtn" type="button" class="alt" hidden>Undo draw and reopen sign-up</button>
-    <button id="revealBtn" type="button" class="alt" hidden>Show all matches</button>
+    <button id="drawBtn" type="button">Sortear nomes</button>
+    <button id="redrawBtn" type="button" class="alt" hidden>Desfazer sorteio e reabrir inscrições</button>
+    <button id="revealBtn" type="button" class="alt" hidden>Mostrar todos os pares</button>
   </div>
   <div class="msg" id="adminMsg"></div>
   <div class="scroll">
   <table class="stack">
-    <thead><tr><th>Name</th><th>Wish list</th><th id="matchHead" hidden>Buys for</th><th></th></tr></thead>
+    <thead><tr><th>Nome</th><th>Lista de desejos</th><th id="matchHead" hidden>Tirou</th><th></th></tr></thead>
     <tbody id="adminRows"></tbody>
   </table>
   </div>
-  <p id="adminEmpty">Nobody has joined yet. Share this page's link and people will show up here as they sign up.</p>
+  <p id="adminEmpty">Ninguém entrou ainda. Compartilhe o link desta página e as pessoas aparecem aqui conforme se inscrevem.</p>
 </div></section>
 
-<footer><div class="wrap">Names and wish lists are visible to everyone with the link. Matches are only shown to the person who has to buy the present (and to the organizer, if they choose to look).</div></footer>
+<footer><div class="wrap">Nomes e listas de desejos são visíveis para todos com o link. Cada par só aparece para quem vai dar o presente (e para o organizador, se ele quiser ver).</div></footer>
 
 <script>
 {
@@ -170,7 +170,7 @@ let revealed = false;
 function render() {
   // aside
   $('count').textContent = signups.length;
-  $('countLabel').textContent = signups.length === 1 ? 'person has joined' : 'people have joined';
+  $('countLabel').textContent = signups.length === 1 ? 'pessoa entrou' : 'pessoas entraram';
   $('people').innerHTML = '';
   for (const s of signups) {
     const li = document.createElement('li');
@@ -179,14 +179,14 @@ function render() {
     $('people').append(li);
   }
   const drawn = config.status === 'drawn';
-  $('statusLine').textContent = drawn ? 'Names have been drawn.' : 'Sign-up is open.';
+  $('statusLine').textContent = drawn ? 'O sorteio já foi feito.' : 'Inscrições abertas.';
 
   if (!got.signups || !got.config) return;
   const my = signups.find(s => s.id === me);
   if (drawn) {
     if (!got.mine) { show('v-loading'); }
     else if (mine) {
-      $('matchName').textContent = mine.receiverName || 'Someone';
+      $('matchName').textContent = mine.receiverName || 'Alguém';
       const giftee = signups.find(s => s.id === mine.receiverId);
       const wish = (giftee && giftee.wish) || '';
       $('matchWish').textContent = wish;
@@ -210,7 +210,7 @@ function renderAdmin() {
   $('drawBtn').hidden = drawn;
   $('redrawBtn').hidden = !drawn;
   $('revealBtn').hidden = !drawn;
-  $('revealBtn').textContent = revealed ? 'Hide matches' : 'Show all matches';
+  $('revealBtn').textContent = revealed ? 'Ocultar pares' : 'Mostrar todos os pares';
   $('matchHead').hidden = !(drawn && revealed);
   $('adminEmpty').hidden = signups.length > 0;
   const counts = {};
@@ -221,8 +221,8 @@ function renderAdmin() {
     const tr = document.createElement('tr');
     const n = document.createElement('td');
     n.textContent = s.name;
-    if (counts[s.nameKey] > 1) { const p = document.createElement('span'); p.className = 'pill dup'; p.textContent = 'same name twice'; n.append(' ', p); }
-    if (s.id === me) { const p = document.createElement('span'); p.className = 'pill'; p.textContent = 'you'; n.append(' ', p); }
+    if (counts[s.nameKey] > 1) { const p = document.createElement('span'); p.className = 'pill dup'; p.textContent = 'nome repetido'; n.append(' ', p); }
+    if (s.id === me) { const p = document.createElement('span'); p.className = 'pill'; p.textContent = 'você'; n.append(' ', p); }
     const w = document.createElement('td'); w.textContent = s.wish || '';
     tr.append(n, w);
     if (drawn && revealed) {
@@ -234,7 +234,7 @@ function renderAdmin() {
     const act = document.createElement('td');
     if (!drawn) {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'small alt'; b.textContent = 'Remove';
+      b.type = 'button'; b.className = 'small alt'; b.textContent = 'Remover';
       b.style.color = 'var(--snow)'; b.style.boxShadow = 'inset 0 0 0 2px rgba(255,255,255,.5)';
       b.onclick = () => removePerson(s, b);
       act.append(b);
@@ -247,26 +247,26 @@ function renderAdmin() {
 async function join(e) {
   e.preventDefault();
   const name = clean($('nameIn').value), wish = $('wishIn').value.trim();
-  if (!name) return say($('joinMsg'), 'Please enter your name.', 'err');
-  if (!me) return say($('joinMsg'), 'Could not tell who you are. Reload the page and try again.', 'err');
+  if (!name) return say($('joinMsg'), 'Digite seu nome.', 'err');
+  if (!me) return say($('joinMsg'), 'Não foi possível identificar você. Recarregue a página e tente de novo.', 'err');
   $('joinBtn').disabled = true;
-  say($('joinMsg'), 'Checking the hat…');
+  say($('joinMsg'), 'Verificando…');
   try {
     const nk = key(name);
     const dup = await db.collection('signups').where('nameKey', '==', nk).get();
     if (dup.docs.some(d => d.id !== me)) {
-      say($('joinMsg'), `"${name}" is already in the hat. If that's someone else with the same name, add your last name or initial.`, 'err');
+      say($('joinMsg'), `"${name}" já está no sorteio. Se for outra pessoa com o mesmo nome, acrescente o sobrenome ou uma inicial.`, 'err');
       return;
     }
     const cfg = await db.doc('config/main').get();
-    if (cfg.exists && cfg.data().status !== 'open') { say($('joinMsg'), 'Too late, the names were just drawn.', 'err'); return; }
+    if (cfg.exists && cfg.data().status !== 'open') { say($('joinMsg'), 'Tarde demais, o sorteio acabou de ser feito.', 'err'); return; }
     await db.doc('signups/' + me).set({ name, nameKey: nk, wish, joinedAt: new Date().toISOString() });
     $('nameIn').value = ''; $('wishIn').value = '';
     say($('joinMsg'), '');
     show('v-wait'); render();
   } catch (err) {
     if (err && err.code === 'invalid_argument') { canWrite = false; show('v-readonly'); }
-    else say($('joinMsg'), 'That didn’t save. Please try again in a moment.', 'err');
+    else say($('joinMsg'), 'Não foi salvo. Tente de novo em instantes.', 'err');
   } finally { $('joinBtn').disabled = false; }
 }
 
@@ -277,34 +277,34 @@ async function saveWish() {
   try {
     await db.doc('signups/' + me).update({ wish: $('wishEdit').value.trim() });
     delete $('wishEdit').dataset.dirty;
-    say($('waitMsg'), 'Wish list saved.', 'ok');
-  } catch { say($('waitMsg'), 'That didn’t save. Please try again.', 'err'); }
+    say($('waitMsg'), 'Lista de desejos salva.', 'ok');
+  } catch { say($('waitMsg'), 'Não foi salvo. Tente de novo.', 'err'); }
   finally { $('saveWish').disabled = false; }
 }
 
 let leaveArmed = false;
 async function leave() {
-  if (!leaveArmed) { leaveArmed = true; $('leaveBtn').textContent = 'Tap again to confirm'; setTimeout(() => { leaveArmed = false; $('leaveBtn').textContent = 'Take my name out'; }, 4000); return; }
+  if (!leaveArmed) { leaveArmed = true; $('leaveBtn').textContent = 'Toque de novo para confirmar'; setTimeout(() => { leaveArmed = false; $('leaveBtn').textContent = 'Sair do sorteio'; }, 4000); return; }
   leaveArmed = false;
   try { await db.doc('signups/' + me).delete(); say($('waitMsg'), ''); show('v-join'); render(); }
-  catch { say($('waitMsg'), 'Could not remove you. Please try again.', 'err'); }
-  $('leaveBtn').textContent = 'Take my name out';
+  catch { say($('waitMsg'), 'Não foi possível remover você. Tente de novo.', 'err'); }
+  $('leaveBtn').textContent = 'Sair do sorteio';
 }
 
 async function removePerson(s, btn) {
-  if (btn.dataset.armed !== '1') { btn.dataset.armed = '1'; btn.textContent = 'Confirm'; return; }
+  if (btn.dataset.armed !== '1') { btn.dataset.armed = '1'; btn.textContent = 'Confirmar'; return; }
   btn.disabled = true;
-  try { await db.doc('signups/' + s.id).delete(); say($('adminMsg'), `Removed ${s.name}.`, 'ok'); }
-  catch { say($('adminMsg'), 'Could not remove that person.', 'err'); btn.disabled = false; }
+  try { await db.doc('signups/' + s.id).delete(); say($('adminMsg'), `${s.name} foi removido(a).`, 'ok'); }
+  catch { say($('adminMsg'), 'Não foi possível remover essa pessoa.', 'err'); btn.disabled = false; }
 }
 
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 async function draw() {
   const people = shuffle(signups.slice());
-  if (people.length < 3) return say($('adminMsg'), 'You need at least 3 people for a Secret Santa.', 'err');
+  if (people.length < 3) return say($('adminMsg'), 'São necessárias pelo menos 3 pessoas para o amigo secreto.', 'err');
   $('drawBtn').disabled = true;
-  say($('adminMsg'), 'Drawing names…');
+  say($('adminMsg'), 'Sorteando…');
   try {
     // close sign-up first so nobody joins mid-draw
     await db.doc('config/main').set({ status: 'drawing' });
@@ -317,16 +317,16 @@ async function draw() {
       await db.doc('assignments/' + giver.id).set({ receiverId: rec.id, receiverName: rec.name, giverName: giver.name });
     }
     await db.doc('config/main').set({ status: 'drawn', drawnAt: new Date().toISOString(), count: list.length });
-    say($('adminMsg'), `Done! ${list.length} names drawn. Everyone can now open the page to see their match.`, 'ok');
+    say($('adminMsg'), `Pronto! ${list.length} nomes sorteados. Todos já podem abrir a página para ver seu amigo secreto.`, 'ok');
   } catch (err) {
     try { await db.doc('config/main').set({ status: 'open' }); } catch {}
-    say($('adminMsg'), err && err.message === 'few' ? 'You need at least 3 people.' : 'The draw didn’t finish. Please try again.', 'err');
+    say($('adminMsg'), err && err.message === 'few' ? 'São necessárias pelo menos 3 pessoas.' : 'O sorteio não foi concluído. Tente de novo.', 'err');
   } finally { $('drawBtn').disabled = false; }
 }
 
 let undoArmed = false;
 async function undoDraw() {
-  if (!undoArmed) { undoArmed = true; $('redrawBtn').textContent = 'Tap again: everyone loses their match'; setTimeout(() => { undoArmed = false; $('redrawBtn').textContent = 'Undo draw and reopen sign-up'; }, 5000); return; }
+  if (!undoArmed) { undoArmed = true; $('redrawBtn').textContent = 'Toque de novo: todos perdem o par sorteado'; setTimeout(() => { undoArmed = false; $('redrawBtn').textContent = 'Desfazer sorteio e reabrir inscrições'; }, 5000); return; }
   undoArmed = false;
   $('redrawBtn').disabled = true;
   try {
@@ -334,9 +334,9 @@ async function undoDraw() {
     for (const d of all.docs) await db.doc('assignments/' + d.id).delete();
     await db.doc('config/main').set({ status: 'open' });
     revealed = false; allMatches = null;
-    say($('adminMsg'), 'Draw undone. Sign-up is open again.', 'ok');
-  } catch { say($('adminMsg'), 'Could not undo the draw.', 'err'); }
-  finally { $('redrawBtn').disabled = false; $('redrawBtn').textContent = 'Undo draw and reopen sign-up'; }
+    say($('adminMsg'), 'Sorteio desfeito. Inscrições reabertas.', 'ok');
+  } catch { say($('adminMsg'), 'Não foi possível desfazer o sorteio.', 'err'); }
+  finally { $('redrawBtn').disabled = false; $('redrawBtn').textContent = 'Desfazer sorteio e reabrir inscrições'; }
 }
 
 async function toggleReveal() {
@@ -346,7 +346,7 @@ async function toggleReveal() {
       const all = await db.collection('assignments').get();
       allMatches = {};
       all.docs.forEach(d => allMatches[d.id] = d.data());
-    } catch { say($('adminMsg'), 'Could not load the matches.', 'err'); revealed = false; }
+    } catch { say($('adminMsg'), 'Não foi possível carregar os pares.', 'err'); revealed = false; }
   }
   renderAdmin();
 }
@@ -359,7 +359,7 @@ $('drawBtn').addEventListener('click', draw);
 $('redrawBtn').addEventListener('click', undoDraw);
 $('revealBtn').addEventListener('click', toggleReveal);
 
-const slow = setTimeout(() => { $('loadNote').textContent = 'This is taking longer than usual. The list may not be reachable right now.'; }, 10000);
+const slow = setTimeout(() => { $('loadNote').textContent = 'Está demorando mais que o normal. A lista pode estar indisponível no momento.'; }, 10000);
 
 async function start() {
   if (!window.claude || !window.claude.use) { clearTimeout(slow); show('v-off'); return; }
