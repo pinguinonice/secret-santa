@@ -1,4 +1,4 @@
-import { firebaseConfig } from './config.js?v=3';
+import { firebaseConfig } from './config.js?v=4';
 import {
   initializeApp, getAuth, connectAuthEmulator, getFirestore, connectFirestoreEmulator,
   doc, collection, getDocs, runTransaction, serverTimestamp, writeBatch

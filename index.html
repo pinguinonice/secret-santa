@@ -6,14 +6,20 @@
 <title>Amigo Secreto 🎁</title>
 <meta name="description" content="Entre no amigo secreto da turma, deixe sua lista de desejos e descubra quem você tirou.">
 <meta name="theme-color" content="#b3172e">
-<link rel="icon" href="favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=4" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <img class="scene" src="scene.svg?v=3" width="1200" height="380" alt="Desenho: três anjinhos voando perto da árvore de Natal, com as montanhas azuis, uma arara e um cacho de bananas">
+  <div class="hero" role="img" aria-label="Três anjinhos e uma arara voando sobre a serra, ao lado da árvore de Natal">
+    <img class="bg" src="scene.svg?v=4" alt="">
+    <img class="st girl" src="art/girl.webp" alt="">
+    <img class="st toddler" src="art/toddler.webp" alt="">
+    <img class="st baby" src="art/baby.webp" alt="">
+    <img class="st fly" src="art/arara-fly.webp" alt="">
+  </div>
   <h1>Amigo Secreto</h1>
   <p class="lead" id="lead">Coloque seu nome, conte o que gostaria de ganhar e espere o sorteio.</p>
   <p class="lead" id="note" hidden></p>
@@ -27,7 +33,8 @@
 <main>
   <div>
     <section class="tag" id="card">
-      <div id="v-loading"><h2>Só um instantinho…</h2><p class="muted" id="loadNote">Abrindo o saco do Papai Noel.</p></div>
+      <img class="bough" src="art/bough.webp" width="203" height="240" alt="">
+      <div id="v-loading"><img class="loadbird" src="art/arara-fly.webp" width="110" height="130" alt=""><h2>Só um instantinho…</h2><p class="muted" id="loadNote">Abrindo o saco do Papai Noel.</p></div>
 
       <div id="v-setup" hidden>
         <h2>Quase pronto</h2>
@@ -40,6 +47,7 @@
       </div>
 
       <div id="v-removed" hidden>
+        <img class="sideart" src="art/girl.webp" width="120" height="136" alt="">
         <h2>Você não está mais no sorteio</h2>
         <p id="removedText">Seu nome saiu da lista. Se foi engano, é só entrar de novo.</p>
         <div class="row"><button id="rejoinBtn" type="button">Entrar de novo</button></div>
@@ -54,7 +62,7 @@
           <label for="wishIn">Lista de desejos <span class="muted" style="font-weight:700">(opcional)</span></label>
           <div class="starters" data-for="wishIn" aria-label="Ideias para começar"></div>
           <textarea id="wishIn" maxlength="1500" placeholder="Uma ideia por linha. Ex.: Tamanho M, adoro chocolate amargo, nada de caneca 😅"></textarea>
-          <p class="hint">Dá para completar depois. Só quem te tirar vai ver.</p>
+          <p class="hint">Dá para completar depois. É ela que vai ajudar quem te tirar 🎁</p>
           <div class="row"><button id="joinBtn" type="submit" class="gold">Quero participar! 🎁</button></div>
           <div class="msg" id="joinMsg" role="status"></div>
         </form>
@@ -109,14 +117,7 @@
         <div id="waitArea" hidden>
           <p class="kicker">Você está na brincadeira como</p>
           <h2 class="big" id="myName" tabindex="-1"></h2>
-          <svg class="waitart" viewBox="0 0 200 180" aria-hidden="true">
-            <rect x="28" y="70" width="144" height="100" rx="10" fill="#165a3c"/>
-            <rect x="88" y="70" width="24" height="100" fill="#f2c14e"/>
-            <rect x="18" y="46" width="164" height="30" rx="8" fill="#1f7a52"/>
-            <rect x="88" y="46" width="24" height="30" fill="#f2c14e"/>
-            <path d="M100 46 C70 10 40 22 58 40 C66 48 90 47 100 46 Z" fill="#f2c14e"/>
-            <path d="M100 46 C130 10 160 22 142 40 C134 48 110 47 100 46 Z" fill="#e0a92f"/>
-          </svg>
+          <img class="waitart" src="art/bell2.webp" width="110" height="114" alt="">
           <p id="waitText"></p>
           <div id="drawBox" hidden>
             <hr class="dash">
@@ -137,7 +138,7 @@
       <label for="wishEdit" class="sr-only">Sua lista de desejos</label>
       <textarea id="wishEdit" maxlength="1500" placeholder="Ex.: Tamanho M&#10;Adoro: chá, livros de suspense&#10;Não quero: caneca 😅"></textarea>
       <div class="saved" id="saved" role="status" aria-live="polite"></div>
-      <p class="hint">🔒 Só quem te tirou (e quem organiza) vê sua lista.</p>
+      <p class="hint">💡 Quanto mais dicas, mais fácil acertar o seu presente.</p>
       <div class="row links">
         <button type="button" class="link" id="logoutBtn">Não sou <span id="meShort"></span> · trocar de pessoa</button>
         <button type="button" class="link danger" id="leaveBtn">Desistir de participar</button>
@@ -148,6 +149,7 @@
   </div>
 
   <aside aria-labelledby="peopleTitle">
+    <img class="perch" src="art/arara.webp" width="285" height="300" alt="">
     <h2 id="peopleTitle"><span class="count" id="count">0</span> <span id="countLabel">pessoas na brincadeira</span></h2>
     <p class="side-note" id="pickNote" hidden>Já entrou antes? <strong>Toque no seu nome</strong> para continuar neste aparelho.</p>
     <ul class="people" id="people" aria-live="off"></ul>
@@ -166,7 +168,7 @@
 import {
   init, $, nameKey, cleanName, tidyWish, say, store, runDraw, slotIn, takeOut,
   renderInfo, renderWish, countdownText, confetti, copyText, reduceMotion, watchOnline
-} from './common.js?v=3';
+} from './common.js?v=4';
 watchOnline();
 import {
   signInAnonymously, onAuthStateChanged, doc, collection, query, orderBy,
@@ -380,6 +382,14 @@ function liveReveal() {
   if (navigator.vibrate) try { navigator.vibrate([60, 40, 60]); } catch {}
 }
 
+function swoop() {
+  if (reduceMotion()) return;
+  const b = document.createElement('img');
+  b.src = 'art/arara-fly.webp'; b.alt = ''; b.className = 'swoop';
+  document.body.appendChild(b);
+  b.addEventListener('animationend', () => b.remove());
+}
+
 function openGift() {
   const first = !store.get('opened:' + (match && match.receiverKey));
   const svg = $('openBtn').querySelector('svg');
@@ -389,7 +399,7 @@ function openGift() {
     render();
     $('matchName').focus({ preventScroll: true });
     $('matchArea').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
-    if (first) confetti();
+    if (first) { confetti(); swoop(); }
   };
   if (reduceMotion() || !first) return finish();
   svg.classList.add('opening');
@@ -423,7 +433,8 @@ async function join(e) {
     setTimeout(() => delete $('banner').dataset.keep, 8000);
     window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
     confetti(18);
-  } catch {
+  } catch (err) {
+    console.warn('join failed', err);
     say($('joinMsg'), state.signupOpen ? 'Não deu certo. Talvez alguém tenha usado esse nome agorinha. Tente de novo.' : 'As inscrições acabaram de fechar.', 'err');
   } finally { $('joinBtn').disabled = false; }
 }
