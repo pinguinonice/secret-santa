@@ -2,9 +2,9 @@
 export { initializeApp } from 'firebase/app';
 export {
   getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider,
-  signInWithPopup, signInWithCredential, signOut, connectAuthEmulator
+  signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCredential, signOut, connectAuthEmulator
 } from 'firebase/auth';
 export {
-  getFirestore, connectFirestoreEmulator, doc, collection, query, orderBy, limit,
-  getDoc, getDocs, onSnapshot, writeBatch, serverTimestamp, updateDoc, deleteDoc, setDoc
+  getFirestore, connectFirestoreEmulator, doc, collection, query, orderBy, limit, where,
+  getDoc, getDocs, onSnapshot, writeBatch, serverTimestamp, updateDoc, deleteDoc, setDoc, runTransaction
 } from 'firebase/firestore';

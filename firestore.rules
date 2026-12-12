@@ -1,8 +1,13 @@
 rules_version = '2';
 
-// Amigo Secreto: Firestore security rules.
+// Amigo Secreto: Firestore security rules (trust-based, for a private group).
 // Before pasting into the Firebase console, replace ADMIN_EMAIL with the
-// organizer's Google account (keep the quotes).
+// organizer's Google account (keep the quotes; add more emails to the list if needed).
+//
+// Model: people join with just their name; the browser remembers them
+// (anonymous Firebase login + a session doc). Anyone who joined can run the
+// draw and late joiners slot themselves in. The organizer (Google login)
+// can additionally edit event info, remove people and undo the draw.
 
 service cloud.firestore {
   match /databases/{db}/documents {
@@ -11,94 +16,77 @@ service cloud.firestore {
 
     function isAdmin() {
       return signedIn()
-        && request.auth.token.get('email', '') == 'ADMIN_EMAIL'
+        && request.auth.token.get('email', '') in ['ADMIN_EMAIL']
         && request.auth.token.get('email_verified', false) == true;
     }
 
     function path(c, id) { return /databases/$(db)/documents/$(c)/$(id); }
 
-    function hashOf(key, code) {
-      return hashing.sha256('amigo:' + key + ':' + code).toHexString().lower();
+    function myKey() {
+      return get(path('sessions', request.auth.uid)).data.key;
     }
 
-    // The signed-in browser has proven it knows the secret word for `key`,
-    // and that word is still the current one for that name.
-    function isMe(key) {
+    // signed-in browser that has picked a name that is still in the game
+    function isMember() {
       return signedIn()
         && exists(path('sessions', request.auth.uid))
-        && get(path('sessions', request.auth.uid)).data.key == key
-        && exists(path('secrets', key))
-        && hashOf(key, get(path('sessions', request.auth.uid)).data.code)
-           == get(path('secrets', key)).data.hash;
+        && exists(path('names', myKey()));
     }
 
     function state() {
       return exists(path('state', 'main')) ? get(path('state', 'main')).data : {};
     }
     function signupOpen() { return state().get('signupOpen', true) == true; }
-    function drawn() { return state().get('drawn', false) == true; }
 
-    // Event status: everyone reads, only the organizer changes it.
+    // Event status + info: everyone reads. Members may only flip the draw fields.
     match /state/{id} {
       allow read: if true;
       allow write: if isAdmin();
+      allow create, update: if isMember()
+        && request.resource.data.diff(resource == null ? {} : resource.data)
+             .affectedKeys().hasOnly(['drawn', 'drawnAt', 'round']);
     }
 
-    // Participants: names and wish lists are public.
-    // A new name must be created together with its secret (one batch),
-    // so the doc id (normalized name) is unique by construction.
+    // Participants: names and wish lists are readable by everyone with the link.
     match /names/{key} {
       allow read: if true;
       allow create: if signedIn()
         && (signupOpen() || isAdmin())
         && key.matches('^[a-z0-9-]{1,60}$')
-        && request.resource.data.keys().hasOnly(['name', 'wish', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['name', 'wish', 'createdAt', 'wishAt'])
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 60
         && request.resource.data.wish is string
-        && request.resource.data.wish.size() <= 1000
-        && request.resource.data.createdAt == request.time
-        && existsAfter(path('secrets', key));
+        && request.resource.data.wish.size() <= 1500
+        && request.resource.data.createdAt == request.time;
       allow update: if isAdmin()
-        || (isMe(key)
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['wish'])
+        || (isMember() && myKey() == key
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['wish', 'wishAt'])
             && request.resource.data.wish is string
-            && request.resource.data.wish.size() <= 1000);
-      allow delete: if isAdmin() || (isMe(key) && !drawn());
+            && request.resource.data.wish.size() <= 1500);
+      allow delete: if isAdmin() || (isMember() && myKey() == key);
     }
 
-    // Hash of each person's secret word. Nobody reads it, not even the organizer.
-    match /secrets/{key} {
-      allow read: if false;
-      allow create: if signedIn()
-        && !exists(path('names', key))
-        && existsAfter(path('names', key))
-        && request.resource.data.keys().hasOnly(['hash'])
-        && request.resource.data.hash is string
-        && request.resource.data.hash.size() == 64;
-      allow update: if false;
-      allow delete: if isAdmin() || (isMe(key) && !drawn());
-    }
-
-    // A browser "logs in" as a participant by writing the name + secret word;
-    // the rule checks the word against the stored hash.
+    // Which name this browser is. Picking a name is all it takes (trust-based).
     match /sessions/{uid} {
       allow read, delete: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['key', 'code'])
+        && request.resource.data.keys().hasOnly(['key'])
         && request.resource.data.key is string
-        && request.resource.data.code is string
-        && request.resource.data.code.size() >= 4
-        && request.resource.data.code.size() <= 100
-        && hashOf(request.resource.data.key, request.resource.data.code)
-           == getAfter(path('secrets', request.resource.data.key)).data.hash;
+        && existsAfter(path('names', request.resource.data.key));
     }
 
-    // matches/{giverKey}: who the giver buys for. Only the giver and the organizer read it.
+    // matches/{giverKey} = who the giver buys for. Members can read and write
+    // them (needed to draw and to slot in late joiners); the page only ever
+    // shows each person their own.
     match /matches/{key} {
-      allow read: if isAdmin() || isMe(key);
-      allow write: if isAdmin();
+      allow read: if isAdmin() || isMember();
+      allow delete: if isAdmin() || isMember();
+      allow create, update: if (isAdmin() || isMember())
+        && request.resource.data.keys().hasOnly(['receiverKey', 'receiverName', 'round', 'at'])
+        && request.resource.data.receiverKey is string
+        && request.resource.data.receiverKey != key;
     }
   }
 }

@@ -1,99 +1,102 @@
+// End-to-end test against the Firebase emulators (firestore 8080, auth 9099) and a static
+// server on :8000 serving this repo. Usage: node tools/e2e.cjs [sandbox-name]
 const { chromium } = require('playwright');
+const EMU = process.argv[2] || 'e2e' + Date.now().toString(36);
 const B = 'http://localhost:8000/';
+const SHOTS = process.env.SHOTS || '.';
 (async () => {
   const br = await chromium.launch();
   const errs = [];
-  const ctx = async () => { const c = await br.newContext({ viewport: { width: 420, height: 900 } }); const p = await c.newPage();
-    p.on('pageerror', e => errs.push(e.message)); await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort()); return p; };
+  const ctx = async (vp = { width: 420, height: 900 }) => {
+    const c = await br.newContext({ viewport: vp }); const p = await c.newPage();
+    p.on('pageerror', e => errs.push(e.message));
+    await p.route(/fonts\.(googleapis|gstatic)|apis\.google\.com/, r => r.abort()); return p; };
   const ok = (cond, msg) => { console.log((cond ? 'ok   ' : 'FAIL ') + msg); if (!cond) process.exitCode = 1; };
+  const step = async (msg, fn) => { try { await fn(); ok(true, msg); } catch (e) { ok(false, msg + ' — ' + e.message.split('\n')[0]); } };
+  const T = { timeout: 8000 };
 
-  const admin = await ctx();
-  await admin.goto(B + 'admin.html?emu=1');
-  await admin.click('#googleBtn');
-  await admin.waitForSelector('#panel:not([hidden])');
-  ok(true, 'admin logs in');
-  ok((await admin.textContent('#shareUrl')).includes('localhost:8000/?emu=1'), 'share link shown');
+  const admin = await ctx({ width: 1200, height: 900 });
+  await step('admin logs in', async () => {
+    await admin.goto(B + 'admin.html?emu=' + EMU);
+    await admin.click('#googleBtn'); await admin.waitForSelector('#panel:not([hidden])', T); });
+  await step('admin saves event info', async () => {
+    await admin.fill('#budget', 'R$ 100'); await admin.fill('#place', 'Casa da vó'); await admin.click('#infoBtn');
+    await admin.waitForFunction(() => document.querySelector('#infoMsg').textContent.trim().length > 0, null, T); });
 
   const ppl = {};
-  for (const [n, code, wish] of [['Ana Souza','abcd','Livros'],['Bia','bbbb',''],['Caio','cccc','Café'],['Dani','dddd','']]) {
-    const p = await ctx(); ppl[n] = p;
-    await p.goto(B + '?emu=1');
-    await p.waitForSelector('#v-start:not([hidden])');
-    await p.fill('#nameIn', n); await p.fill('#wishIn', wish); await p.fill('#codeIn', code);
-    await p.click('#joinBtn');
-    await p.waitForSelector('#v-me:not([hidden])');
+  for (const [n, wish] of [['Ana Souza', 'Livros\nhttps://example.com/livro'], ['Bia', ''], ['Caio', 'Café']]) {
+    await step('joins: ' + n, async () => {
+      const p = await ctx(); ppl[n] = p;
+      await p.goto(B + '?emu=' + EMU);
+      await p.waitForSelector('#v-start:not([hidden])', T);
+      await p.fill('#nameIn', n); await p.fill('#wishIn', wish); await p.click('#joinBtn');
+      await p.waitForSelector('#v-me:not([hidden])', T); });
   }
-  ok(true, '4 people joined');
-  await ppl['Ana Souza'].screenshot({ path: 'shot-waiting.png' });
+  const ana = ppl['Ana Souza'];
+  await step('event info chips visible to participants', () => ana.waitForFunction(() => document.querySelector('#info').textContent.includes('R$ 100'), null, T));
 
-  // duplicate name (different accents / case)
-  const dup = await ctx(); await dup.goto(B + '?emu=1'); await dup.waitForSelector('#v-start:not([hidden])');
-  await dup.fill('#nameIn', 'ana  SOUZÁ'); await dup.fill('#codeIn', 'zzzz'); await dup.click('#joinBtn');
-  await dup.waitForFunction(() => document.querySelector('#joinMsg').textContent.includes('já está'));
-  ok(true, 'duplicate name refused');
+  await step('duplicate name (accents/case) offers to pick instead', async () => {
+    const dup = await ctx(); await dup.goto(B + '?emu=' + EMU); await dup.waitForSelector('#v-start:not([hidden])', T);
+    await dup.fill('#nameIn', 'ana  SOUZÁ'); await dup.click('#joinBtn');
+    await dup.waitForSelector('#pickConfirm:not([hidden])', T);
+    await dup.click('#pickNo'); });
 
-  // participant leaves before draw
-  await ppl['Dani'].click('#leaveBtn'); await ppl['Dani'].click('#leaveBtn');
-  await ppl['Dani'].waitForSelector('#v-start:not([hidden])');
-  ok(true, 'Dani left');
+  await step('wish autosave', async () => {
+    await ppl['Bia'].fill('#wishEdit', 'Meias coloridas');
+    await ppl['Bia'].waitForFunction(() => /Salvo/.test(document.querySelector('#saved').textContent), null, T); });
 
-  await admin.waitForFunction(() => document.querySelector('#count').textContent === '3');
-  await admin.click('#drawBtn');
-  await admin.waitForFunction(() => document.querySelector('#adminMsg').textContent.includes('Sorteio feito'));
-  ok(true, 'draw done');
+  await ana.screenshot({ path: SHOTS + '/e2e-waiting.png' });
+  await step('participant draws (two taps)', async () => {
+    await ppl['Caio'].waitForFunction(() => !document.querySelector('#drawBtn').disabled, null, T);
+    await ppl['Caio'].click('#drawBtn'); await ppl['Caio'].click('#drawBtn');
+    for (const p of Object.values(ppl)) await p.waitForSelector('#matchArea:not([hidden])', T); });
 
-  const seen = {};
-  for (const n of ['Ana Souza','Bia','Caio']) {
-    const p = ppl[n];
-    await p.waitForSelector('#matchBox:not([hidden])');
-    seen[n] = await p.textContent('#matchName');
+  const got = {};
+  for (const [n, p] of Object.entries(ppl)) {
+    await step('opens gift: ' + n, async () => {
+      if (await p.isVisible('#openBtn')) await p.click('#openBtn');
+      await p.waitForSelector('#opened:not([hidden])', T);
+      got[n] = (await p.textContent('#matchName')).trim(); });
   }
-  ok(Object.entries(seen).every(([g, r]) => g !== r) && new Set(Object.values(seen)).size === 3, 'everyone got a distinct match, nobody themselves: ' + JSON.stringify(seen));
-  await ppl['Bia'].screenshot({ path: 'shot-match.png' });
+  ok(Object.entries(got).every(([g, r]) => r && r !== g) && new Set(Object.values(got)).size === 3, 'valid circle: ' + JSON.stringify(got));
+  const bia = ppl['Bia'];
+  if (got['Bia'] === 'Caio') ok((await bia.textContent('#matchWish')).includes('Café'), 'receiver wish shown');
+  await ana.screenshot({ path: SHOTS + '/e2e-match.png' });
 
-  // second device login for Ana
-  const ana2 = await ctx(); await ana2.goto(B + '?emu=1'); await ana2.waitForSelector('#v-start:not([hidden])');
-  await ana2.click('#tabLogin'); await ana2.fill('#loginName', 'ana souza'); await ana2.fill('#loginCode', 'wrong');
-  await ana2.click('#loginBtn'); await ana2.waitForFunction(() => document.querySelector('#loginMsg').textContent.includes('incorretos'));
-  ok(true, 'wrong secret word refused');
-  await ana2.fill('#loginCode', 'abcd'); await ana2.click('#loginBtn');
-  await ana2.waitForSelector('#matchBox:not([hidden])');
-  ok((await ana2.textContent('#matchName')) === seen['Ana Souza'], 'Ana sees same match on 2nd device');
+  let dani;
+  await step('late joiner is slotted in automatically', async () => {
+    dani = await ctx(); await dani.goto(B + '?emu=' + EMU); await dani.waitForSelector('#v-start:not([hidden])', T);
+    await dani.fill('#nameIn', 'Dani'); await dani.click('#joinBtn');
+    await dani.waitForSelector('#matchArea:not([hidden])', T);
+    if (await dani.isVisible('#openBtn')) await dani.click('#openBtn');
+    await dani.waitForSelector('#opened:not([hidden])', T);
+    got['Dani'] = (await dani.textContent('#matchName')).trim(); });
+  await step('someone now gives to Dani (banner shown)', async () => {
+    const pages = Object.values(ppl);
+    await Promise.any(pages.map(p => p.waitForFunction(() => document.querySelector('#matchName').textContent.includes('Dani'), null, T))); });
 
-  // wish list update flows live to the giver
-  const giverOfCaio = Object.keys(seen).find(g => seen[g] === 'Caio');
-  await ppl['Caio'].fill('#wishEdit', 'Café e meias'); await ppl['Caio'].click('#saveWish');
-  await ppl[giverOfCaio].waitForFunction(() => document.querySelector('#matchWish').textContent === 'Café e meias');
-  ok(true, 'wish update visible to giver live');
+  await step('same person on a 2nd device: pick name from the list', async () => {
+    const p2 = await ctx(); await p2.goto(B + '?emu=' + EMU); await p2.waitForSelector('#v-start:not([hidden])', T);
+    await p2.click('#people button[aria-label="Sou Caio"]'); await p2.click('#pickYes');
+    await p2.waitForSelector('#v-me:not([hidden])', T);
+    if (await p2.isVisible('#openBtn')) await p2.click('#openBtn');
+    await p2.waitForSelector('#opened:not([hidden])', T); });
 
-  // late joiner
-  const eva = await ctx(); await eva.goto(B + '?emu=1'); await eva.waitForSelector('#v-start:not([hidden])');
-  await eva.fill('#nameIn', 'Eva'); await eva.fill('#codeIn', 'eeee'); await eva.click('#joinBtn');
-  await eva.waitForFunction(() => document.querySelector('#waitText').textContent.includes('depois do sorteio'));
-  ok(true, 'late joiner sees waiting message');
-  await admin.waitForSelector('#includeAllBtn:not([hidden])');
-  await admin.click('#includeAllBtn');
-  await eva.waitForSelector('#matchBox:not([hidden])');
-  ok(true, 'late joiner included, got: ' + await eva.textContent('#matchName'));
-  await admin.click('#revealBtn');
-  await admin.screenshot({ path: 'shot-admin.png', fullPage: true });
+  await step('admin sees 4 people and can reveal pairs', async () => {
+    await admin.waitForFunction(() => document.querySelector('#nPeople').textContent.trim() === '4', null, T);
+    await admin.click('#revealBtn');
+    await admin.waitForFunction(() => document.querySelector('#rows').textContent.includes('Dani'), null, T); });
+  await admin.screenshot({ path: SHOTS + '/e2e-admin.png', fullPage: true });
 
-  // check circle validity from admin table
-  const pairs = await admin.$$eval('#rows tr', trs => trs.map(t => [t.cells[0].textContent.replace(' fora do sorteio',''), t.cells[2].textContent]));
-  const m = Object.fromEntries(pairs);
-  let cur = pairs[0][0], seenN = new Set();
-  for (let i = 0; i < pairs.length; i++) { seenN.add(cur); cur = m[cur]; }
-  ok(cur === pairs[0][0] && seenN.size === pairs.length, 'single circle over all ' + pairs.length + ': ' + JSON.stringify(m));
+  await step('Dani leaves, circle stays closed', async () => {
+    await dani.click('#leaveBtn'); await dani.click('#leaveBtn');
+    await dani.waitForSelector('#v-start:not([hidden])', T);
+    await admin.waitForFunction(() => document.querySelector('#nPeople').textContent.trim() === '3', null, T);
+    const names = Object.keys(ppl);
+    for (const [n, p] of Object.entries(ppl)) await p.waitForFunction(() => !document.querySelector('#matchName').textContent.includes('Dani'), null, T);
+    const now = {}; for (const [n, p] of Object.entries(ppl)) now[n] = (await p.textContent('#matchName')).trim();
+    if (!(new Set(Object.values(now)).size === 3 && names.every(n => now[n] !== n && names.includes(now[n])))) throw new Error(JSON.stringify(now)); });
 
-  // remove someone after draw: circle closes
-  const victim = 'Bia';
-  const row = (await admin.$$('#rows tr'))[pairs.findIndex(p => p[0] === victim)];
-  const btn = await row.$('button'); await btn.click(); await btn.click();
-  await admin.waitForFunction(() => document.querySelector('#count').textContent === '3');
-  const pairs2 = await admin.$$eval('#rows tr', trs => trs.map(t => [t.cells[0].textContent, t.cells[2].textContent]));
-  const m2 = Object.fromEntries(pairs2);
-  ok(!Object.values(m2).includes(victim) && Object.entries(m2).every(([g, r]) => g !== r && m2[r] !== undefined), 'after removing Bia circle still valid: ' + JSON.stringify(m2));
-
-  ok(errs.length === 0, 'no page errors ' + errs.join(' | '));
+  ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await br.close();
-})().catch(e => { console.log('FAIL', e.message); process.exit(1); });
+})();

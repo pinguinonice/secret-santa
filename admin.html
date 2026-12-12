@@ -4,232 +4,296 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Amigo Secreto · Organizador</title>
+<meta name="theme-color" content="#b3172e">
+<title>Amigo Secreto · Painel</title>
+<link rel="icon" href="favicon.svg?v=3" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
-<header class="band"><div class="wrap">
-  <h1>Organizador</h1>
-  <p>Compartilhe o link de inscrição, acompanhe quem entrou e faça o sorteio. Quem entrar depois do sorteio pode ser incluído sem refazer tudo.</p>
+<header class="band" style="padding-bottom:28px"><div class="wrap">
+  <img class="scene mini" src="scene.svg?v=3" width="1200" height="380" alt="">
+  <h1>Painel de quem organiza 🎅</h1>
+  <p class="lead">Convide a turma, combine valor e data, e acompanhe tudo. O sorteio pode ser feito por você ou por qualquer participante.</p>
+  <ol class="steps" aria-label="Etapas" id="steps" hidden>
+    <li id="st1">1 · Inscrições</li><li id="st2">2 · Sorteio</li><li id="st3">3 · Troca de presentes</li>
+  </ol>
 </div></header>
 
-<div class="band"><div class="wrap">
+<main class="band" style="display:block;padding-top:0"><div class="wrap">
   <section class="tag" id="loginCard">
-    <div id="v-loading"><h2>Carregando…</h2></div>
+    <div id="v-loading"><h2>Só um instantinho…</h2></div>
     <div id="v-setup" hidden>
       <h2>Falta configurar o Firebase</h2>
-      <p>Cole o <code>firebaseConfig</code> do seu projeto no arquivo <code>config.js</code> do repositório.</p>
+      <p>Cole o <code>firebaseConfig</code> do seu projeto no arquivo <code>config.js</code>.</p>
     </div>
     <div id="v-login" hidden>
-      <h2>Entre como organizador</h2>
-      <p class="muted">Use a conta Google que está nas regras do Firestore.</p>
+      <h2>Entrar no painel</h2>
+      <p class="muted">Entre com a conta Google de quem organiza.</p>
       <div class="row"><button id="googleBtn" type="button">Entrar com Google</button></div>
-      <div class="msg" id="loginMsg"></div>
+      <div class="msg" id="loginMsg" role="status"></div>
+      <p class="hint">Participantes não precisam disso: eles usam só o link de inscrição.</p>
     </div>
     <div id="v-denied" hidden>
-      <h2>Esta conta não é organizadora</h2>
-      <p>Você entrou como <strong id="deniedEmail"></strong>, mas as regras do Firestore só liberam outra conta.</p>
+      <h2>Esta conta não tem acesso ao painel</h2>
+      <p>Você entrou como <strong id="deniedEmail"></strong>. O painel só abre para a conta de quem organiza (o e-mail que está nas regras do Firestore).</p>
       <div class="row"><button id="switchBtn" type="button" class="alt">Trocar de conta</button></div>
     </div>
   </section>
-</div></div>
 
-<section class="band dark" id="panel" hidden><div class="wrap">
-  <h2>Link para os participantes</h2>
-  <div class="share"><code id="shareUrl"></code><button id="copyBtn" type="button" class="small">Copiar link</button></div>
-  <p id="copyMsg" class="msg"></p>
+  <div id="panel" hidden>
+    <section class="panel-card" aria-labelledby="h-invite">
+      <h2 id="h-invite">Convide a turma</h2>
+      <p class="muted" style="margin:6px 0 0">Mande o link no grupo. Cada pessoa coloca o nome e a lista de desejos, sem senha.</p>
+      <div class="share"><code id="shareUrl"></code></div>
+      <div class="row">
+        <button id="waBtn" type="button" class="wa">Mandar no WhatsApp</button>
+        <button id="copyBtn" type="button" class="alt">Copiar convite</button>
+        <button id="shareBtn" type="button" class="alt" hidden>Compartilhar…</button>
+      </div>
+      <div class="msg" id="copyMsg" role="status"></div>
+    </section>
 
-  <div class="row" style="margin-top:28px">
-    <div><div class="count" id="count">0</div><div>inscritos</div></div>
-    <div style="margin-left:24px"><div class="count" id="countDrawn">–</div><div>no sorteio</div></div>
+    <section class="panel-card" aria-labelledby="h-info">
+      <h2 id="h-info">Detalhes da troca</h2>
+      <p class="muted" style="margin:6px 0 0">Aparecem para todo mundo no topo da página. Tudo opcional.</p>
+      <form id="infoForm" novalidate>
+        <div class="grid2">
+          <div><label for="budget">Valor combinado</label><input id="budget" maxlength="40" placeholder="Ex.: até R$ 80"></div>
+          <div><label for="date">Data da troca</label><input id="date" type="date"></div>
+          <div><label for="place">Local</label><input id="place" maxlength="60" placeholder="Ex.: casa da Bia"></div>
+        </div>
+        <label for="noteIn">Recado para a turma</label>
+        <input id="noteIn" maxlength="140" placeholder="Ex.: Amigo secreto de chocolate também vale! 🍫">
+        <div class="row"><button type="submit" id="infoBtn">Salvar detalhes</button></div>
+        <div class="msg" id="infoMsg" role="status"></div>
+      </form>
+    </section>
+
+    <section class="panel-card" aria-labelledby="h-draw">
+      <h2 id="h-draw">Sorteio</h2>
+      <div class="stats">
+        <div><b id="nPeople">0</b>participantes</div>
+        <div id="statDrawn" hidden><b id="nDrawn">0</b>no sorteio</div>
+        <div><b id="nWish">0</b>com lista</div>
+      </div>
+      <p id="phaseText" style="margin-top:12px"></p>
+      <div class="row">
+        <button id="drawBtn" type="button" class="gold">Sortear agora</button>
+        <button id="includeBtn" type="button" hidden>Incluir pessoas novas</button>
+        <button id="revealBtn" type="button" class="alt" hidden>Mostrar quem tirou quem</button>
+        <button id="nudgeBtn" type="button" class="alt" hidden>Cobrar listas no WhatsApp</button>
+      </div>
+      <p class="hint" id="revealHint" hidden>Atenção: se você também participa, isso mostra o seu par também. Some sozinho quando você sai da aba.</p>
+      <div class="msg" id="adminMsg" role="status" tabindex="-1"></div>
+    </section>
+
+    <section class="panel-card" aria-labelledby="h-people">
+      <h2 id="h-people">Participantes</h2>
+      <ul class="plist" id="rows"></ul>
+      <p id="empty" class="muted">Ninguém entrou ainda. Mande o link no grupo! 📲</p>
+    </section>
+
+    <section class="panel-card" aria-labelledby="h-care">
+      <div class="danger-zone">
+        <h3 id="h-care">Zona de cuidado</h3>
+        <div class="row">
+          <button id="toggleSignup" type="button" class="alt"></button>
+          <button id="undoBtn" type="button" class="alt" hidden>Desfazer sorteio</button>
+        </div>
+        <p class="hint">Fechar as inscrições impede novos nomes. Desfazer o sorteio apaga todos os pares (cada pessoa vê um aviso).</p>
+      </div>
+      <div class="row links"><button id="logoutBtn" type="button" class="link">Sair do painel</button> <span id="whoami" class="muted"></span></div>
+    </section>
   </div>
-
-  <div class="row">
-    <button id="toggleSignup" type="button" class="alt"></button>
-    <button id="drawBtn" type="button">Fazer o sorteio</button>
-    <button id="includeAllBtn" type="button" hidden>Incluir novos no sorteio</button>
-    <button id="revealBtn" type="button" class="alt" hidden>Mostrar quem tirou quem</button>
-    <button id="undoBtn" type="button" class="alt" hidden>Desfazer sorteio</button>
-  </div>
-  <div class="msg" id="adminMsg"></div>
-
-  <div class="scroll">
-    <table class="stack">
-      <thead><tr><th>Nome</th><th>Lista de desejos</th><th id="matchHead" hidden>Tirou</th><th></th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </div>
-  <p id="empty">Ninguém entrou ainda. Mande o link acima para o grupo.</p>
-  <div class="row" style="margin-top:32px"><button id="logoutBtn" type="button" class="alt small">Sair</button> <span id="whoami" style="opacity:.8"></span></div>
-</div></section>
+</div></main>
 
 <script type="module">
-import { init, EMU, $, say, shuffle } from './common.js';
+import { init, EMU, $, say, runDraw, slotIn, takeOut, copyText, fmtDate, confetti, watchOnline } from './common.js?v=3';
+watchOnline();
 import {
-  onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithCredential, signOut,
-  doc, collection, query, orderBy, limit, getDocs, onSnapshot, writeBatch, setDoc, serverTimestamp
+  onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
+  signInWithCredential, signOut, doc, collection, query, orderBy, limit, getDocs, onSnapshot,
+  writeBatch, setDoc, serverTimestamp
 } from './vendor/firebase.js';
 
 const views = ['v-loading', 'v-setup', 'v-login', 'v-denied'];
-const show = v => { views.forEach(x => $(x).hidden = x !== v); $('loginCard').parentElement.parentElement.hidden = !v; };
+const show = v => { views.forEach(x => $(x).hidden = x !== v); $('loginCard').hidden = !v; };
 
 let fb, names = [], matches = {}, state = { signupOpen: true, drawn: false }, revealed = false;
-let unsubs = [];
+let unsubs = [], armedId = null, armTimer = null, infoLoaded = false;
 
-const shareUrl = new URL('./' + (EMU ? '?emu=' + encodeURIComponent(new URLSearchParams(location.search).get('emu')) : ''), location.href).href;
+const emuParam = new URLSearchParams(location.search).get('emu');
+const shareUrl = new URL('./' + (EMU ? '?emu=' + encodeURIComponent(emuParam) : ''), location.href).href;
 $('shareUrl').textContent = shareUrl;
+if (navigator.share) $('shareBtn').hidden = false;
+
+function inviteText() {
+  const bits = [];
+  if (state.budget) bits.push('💰 ' + state.budget);
+  if (state.date) bits.push('📅 ' + fmtDate(state.date));
+  if (state.place) bits.push('📍 ' + state.place);
+  return `🎅 Bora de amigo secreto? Entra aqui, coloca seu nome e sua lista de desejos (sem senha!):\n${shareUrl}` + (bits.length ? '\n' + bits.join(' · ') : '');
+}
+
+const nameOf = k => (names.find(p => p.id === k) || {}).name || '';
 
 function render() {
   const drawn = state.drawn;
-  const inDraw = names.filter(p => matches[p.id]);
   const late = names.filter(p => !matches[p.id]);
-  $('count').textContent = names.length;
-  $('countDrawn').textContent = drawn ? inDraw.length : '–';
-  $('toggleSignup').textContent = state.signupOpen ? 'Fechar inscrições' : 'Reabrir inscrições';
+  const withWish = names.filter(p => (p.wish || '').trim()).length;
+  $('steps').hidden = false;
+  $('st1').className = drawn ? 'done' : 'on'; $('st2').className = drawn ? 'done' : ''; $('st3').className = drawn ? 'on' : '';
+  $('nPeople').textContent = names.length;
+  $('statDrawn').hidden = !drawn; $('nDrawn').textContent = names.length - late.length;
+  $('nWish').textContent = withWish;
+  $('phaseText').textContent = drawn
+    ? `Sorteio feito${state.drawnAt && state.drawnAt.toDate ? ' em ' + state.drawnAt.toDate().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}. ${state.signupOpen ? 'Quem entrar agora é incluído automaticamente.' : 'Inscrições fechadas.'}`
+    : names.length < 3 ? `Precisa de pelo menos 3 pessoas. Faltam ${3 - names.length}.`
+    : `Tudo pronto para sortear com ${names.length} pessoas. Você ou qualquer participante pode apertar o botão.`;
   $('drawBtn').hidden = drawn;
-  $('includeAllBtn').hidden = !drawn || late.length === 0;
-  $('includeAllBtn').textContent = late.length === 1 ? 'Incluir 1 novo no sorteio' : `Incluir ${late.length} novos no sorteio`;
+  $('drawBtn').disabled = names.length < 3;
+  if (!$('drawBtn').classList.contains('armed')) $('drawBtn').textContent = names.length < 3 ? `Faltam ${3 - names.length} para sortear` : `Sortear agora (${names.length} pessoas)`;
+  $('includeBtn').hidden = !drawn || late.length === 0;
+  $('includeBtn').textContent = late.length === 1 ? `Incluir ${late[0].name} no sorteio` : `Incluir ${late.length} pessoas novas`;
   $('revealBtn').hidden = !drawn;
-  $('revealBtn').textContent = revealed ? 'Esconder quem tirou quem' : 'Mostrar quem tirou quem';
+  $('revealBtn').textContent = revealed ? 'Esconder os pares' : 'Mostrar quem tirou quem';
+  $('revealHint').hidden = !drawn || !revealed;
+  $('nudgeBtn').hidden = names.length === 0 || withWish === names.length;
   $('undoBtn').hidden = !drawn;
-  $('matchHead').hidden = !(drawn && revealed);
+  if (!$('toggleSignup').classList.contains('armed')) $('toggleSignup').textContent = state.signupOpen ? 'Fechar inscrições' : 'Reabrir inscrições';
   $('empty').hidden = names.length > 0;
 
-  const tb = $('rows'); tb.innerHTML = '';
-  for (const p of names) {
-    const tr = document.createElement('tr');
-    const n = document.createElement('td');
-    n.textContent = p.name; n.dataset.l = 'Nome';
-    if (drawn && !matches[p.id]) { const s = document.createElement('span'); s.className = 'pill new'; s.textContent = 'fora do sorteio'; n.append(' ', s); }
-    const w = document.createElement('td'); w.textContent = p.wish || ''; w.className = 'wish'; w.dataset.l = 'Desejos';
-    tr.append(n, w);
-    if (drawn && revealed) {
-      const m = document.createElement('td'); m.dataset.l = 'Tirou';
-      const r = matches[p.id] && names.find(x => x.id === matches[p.id].receiverKey);
-      m.textContent = matches[p.id] ? ((r && r.name) || matches[p.id].receiverName) : '—';
-      tr.append(m);
+  const order = [...names].sort((a, b) => (drawn ? (!matches[b.id]) - (!matches[a.id]) : 0));
+  const ul = $('rows'); ul.innerHTML = '';
+  for (const p of order) {
+    const li = document.createElement('li');
+    const who = document.createElement('div'); who.className = 'who';
+    who.append(p.name);
+    const pills = [];
+    if (drawn && !matches[p.id]) pills.push(['entrou depois', 'new']);
+    if (!(p.wish || '').trim()) pills.push(['sem lista 🙈', 'soft']);
+    for (const [t, c] of pills) { const s = document.createElement('span'); s.className = 'pill ' + c; s.textContent = t; who.append(' ', s); }
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'link danger small';
+    const isArmed = armedId === p.id;
+    btn.textContent = isArmed ? `Remover ${p.name}?` : 'Remover';
+    if (isArmed) btn.classList.add('armed');
+    btn.setAttribute('aria-label', isArmed ? `Confirmar: remover ${p.name}` : `Remover ${p.name}`);
+    btn.onclick = () => removePerson(p);
+    li.append(who, btn);
+    if ((p.wish || '').trim()) {
+      const w = document.createElement('div'); w.className = 'wish'; w.textContent = p.wish; w.title = 'Toque para ver tudo';
+      w.onclick = () => w.classList.toggle('open');
+      li.append(w);
     }
-    const a = document.createElement('td');
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'small alt'; b.textContent = 'Remover';
-    b.onclick = () => removePerson(p, b);
-    a.append(b);
-    tr.append(a);
-    tb.append(tr);
+    if (drawn && revealed && matches[p.id]) {
+      const g = document.createElement('div'); g.className = 'gets';
+      g.textContent = '🎁 tirou ' + (nameOf(matches[p.id].receiverKey) || matches[p.id].receiverName);
+      li.append(g);
+    }
+    ul.append(li);
   }
+  if (!infoLoaded) {
+    $('budget').value = state.budget || ''; $('date').value = state.date || '';
+    $('place').value = state.place || ''; $('noteIn').value = state.note || '';
+    infoLoaded = true;
+  }
+}
+
+function armButton(id, label) {
+  const b = $(id);
+  if (b.classList.contains('armed')) { b.classList.remove('armed'); clearTimeout(b._t); render(); return true; }
+  b.classList.add('armed'); b.textContent = label;
+  b._t = setTimeout(() => { b.classList.remove('armed'); render(); }, 5000);
+  return false;
 }
 
 async function draw() {
-  const list = shuffle(names.slice());
-  if (list.length < 3) return say($('adminMsg'), 'São necessárias pelo menos 3 pessoas.', 'err');
+  if (!armButton('drawBtn', `Confirmar: sortear com ${names.length} pessoas?`)) return;
   $('drawBtn').disabled = true;
+  say($('adminMsg'), 'Sorteando… 🥁');
   try {
-    const b = writeBatch(fb.db);
-    // one big circle: everyone gives to the next person, so nobody gets themselves
-    list.forEach((g, i) => {
-      const r = list[(i + 1) % list.length];
-      b.set(doc(fb.db, 'matches', g.id), { receiverKey: r.id, receiverName: r.name });
-    });
-    b.set(doc(fb.db, 'state', 'main'), { signupOpen: state.signupOpen, drawn: true, drawnAt: serverTimestamp() });
-    await b.commit();
-    say($('adminMsg'), `Sorteio feito com ${list.length} pessoas! Todos já podem ver seu amigo secreto no link.`, 'ok');
-  } catch { say($('adminMsg'), 'O sorteio não foi concluído. Tente de novo.', 'err'); }
-  finally { $('drawBtn').disabled = false; }
+    const n = await runDraw(fb.db, names);
+    say($('adminMsg'), `Sorteio feito! 🎁 As ${n} pessoas já podem ver quem tiraram pelo link.`, 'ok', 10000);
+    confetti();
+  } catch (e) {
+    say($('adminMsg'), e.message === 'already' ? 'Alguém acabou de sortear! 🎉' : e.message === 'few' ? 'Precisa de pelo menos 3 pessoas.' : 'O sorteio não foi concluído. Tente de novo.', e.message === 'already' ? 'ok' : 'err', 8000);
+  } finally { $('drawBtn').disabled = false; render(); }
 }
 
-// Late joiners: each one is slotted into the circle between two people,
-// so only one existing person's match changes per new person.
 async function includeLate() {
   const late = names.filter(p => !matches[p.id]);
-  const cur = {}; for (const k in matches) cur[k] = matches[k].receiverKey;
-  const givers = Object.keys(cur);
-  if (givers.length < 2) return say($('adminMsg'), 'Desfaça e refaça o sorteio.', 'err');
-  $('includeAllBtn').disabled = true;
+  $('includeBtn').disabled = true;
+  const told = [];
   try {
-    const b = writeBatch(fb.db);
-    const changed = new Set();
     for (const p of late) {
-      const keys = Object.keys(cur);
-      const g = keys[Math.floor(Math.random() * keys.length)];
-      cur[p.id] = cur[g]; cur[g] = p.id;
-      changed.add(g); changed.add(p.id);
+      const g = await slotIn(fb.db, p.id, p.name);
+      if (g) told.push(`${nameOf(g)} agora tira ${p.name}`);
     }
-    for (const k of changed) {
-      const r = names.find(x => x.id === cur[k]);
-      b.set(doc(fb.db, 'matches', k), { receiverKey: cur[k], receiverName: r ? r.name : '' });
-    }
-    await b.commit();
-    say($('adminMsg'), late.length === 1 ? `${late[0].name} entrou no sorteio.` : `${late.length} pessoas entraram no sorteio.`, 'ok');
-  } catch { say($('adminMsg'), 'Não foi possível incluir. Tente de novo.', 'err'); }
-  finally { $('includeAllBtn').disabled = false; }
+    say($('adminMsg'), told.length ? `Pronto! Avise: ${told.join('; ')}. (Elas também veem um aviso na página.)` : 'Todo mundo já estava no sorteio.', 'ok', 15000);
+  } catch (e) {
+    say($('adminMsg'), e.message === 'few' ? 'Ainda não dá para incluir: desfaça o sorteio e sorteie de novo.' : 'Não deu para incluir. Tente de novo.', 'err', 8000);
+  } finally { $('includeBtn').disabled = false; }
 }
 
-async function removePerson(p, btn) {
-  if (btn.dataset.armed !== '1') { btn.dataset.armed = '1'; btn.textContent = 'Confirmar'; return; }
-  btn.disabled = true;
-  try {
-    const b = writeBatch(fb.db);
-    if (matches[p.id]) {
-      // close the circle: whoever had p now gets the person p had
-      const giver = Object.keys(matches).find(k => matches[k].receiverKey === p.id);
-      const next = matches[p.id].receiverKey;
-      if (Object.keys(matches).length <= 3) {
-        return say($('adminMsg'), 'Com 3 pessoas ou menos, desfaça o sorteio antes de remover alguém.', 'err');
-      }
-      if (giver && giver !== next) {
-        const r = names.find(x => x.id === next);
-        b.set(doc(fb.db, 'matches', giver), { receiverKey: next, receiverName: r ? r.name : '' });
-      }
-      b.delete(doc(fb.db, 'matches', p.id));
-    }
-    b.delete(doc(fb.db, 'names', p.id));
-    b.delete(doc(fb.db, 'secrets', p.id));
-    await b.commit();
-    say($('adminMsg'), `${p.name} foi removido(a)` + (matches[p.id] ? ' e o círculo do sorteio foi fechado sem essa pessoa.' : '.'), 'ok');
-  } catch { say($('adminMsg'), 'Não foi possível remover.', 'err'); }
-  finally { btn.disabled = false; }
-}
-
-let undoArmed = false;
-async function undo() {
-  if (!undoArmed) {
-    undoArmed = true; $('undoBtn').textContent = 'Toque de novo: todos perdem o par sorteado';
-    setTimeout(() => { undoArmed = false; $('undoBtn').textContent = 'Desfazer sorteio'; }, 5000);
-    return;
+async function removePerson(p) {
+  if (armedId !== p.id) {
+    armedId = p.id; clearTimeout(armTimer);
+    armTimer = setTimeout(() => { armedId = null; render(); }, 5000);
+    render(); return;
   }
-  undoArmed = false;
+  armedId = null; clearTimeout(armTimer);
+  const wasIn = !!matches[p.id];
+  try {
+    const ch = await takeOut(fb.db, p.id);
+    say($('adminMsg'), ch ? `${p.name} saiu do sorteio. Avise ${nameOf(ch.giver)}: agora tira ${nameOf(ch.next)}.` : `${p.name} saiu${wasIn ? ' do sorteio' : ''}.`, 'ok', 15000);
+  } catch (e) {
+    say($('adminMsg'), e.message === 'small' ? 'Com 3 pessoas ou menos no sorteio, desfaça o sorteio antes de remover alguém.' : 'Não deu para remover. Tente de novo.', 'err', 8000);
+  }
+  render();
+}
+
+async function undo() {
+  if (!armButton('undoBtn', `Confirmar: ${Object.keys(matches).length} pessoas perdem o par?`)) return;
   $('undoBtn').disabled = true;
   try {
     const b = writeBatch(fb.db);
     Object.keys(matches).forEach(k => b.delete(doc(fb.db, 'matches', k)));
-    b.set(doc(fb.db, 'state', 'main'), { signupOpen: state.signupOpen, drawn: false });
+    b.set(doc(fb.db, 'state', 'main'), { drawn: false, round: (state.round || 0) + 1 }, { merge: true });
     await b.commit();
     revealed = false;
-    say($('adminMsg'), 'Sorteio desfeito.', 'ok');
-  } catch { say($('adminMsg'), 'Não foi possível desfazer.', 'err'); }
-  finally { $('undoBtn').disabled = false; $('undoBtn').textContent = 'Desfazer sorteio'; }
+    say($('adminMsg'), 'Sorteio desfeito. Todo mundo vê um aviso e pode sortear de novo.', 'ok', 10000);
+  } catch { say($('adminMsg'), 'Não deu para desfazer. Tente de novo.', 'err', 8000); }
+  finally { $('undoBtn').disabled = false; render(); }
 }
 
 async function toggleSignup() {
   try { await setDoc(doc(fb.db, 'state', 'main'), { signupOpen: !state.signupOpen }, { merge: true }); }
-  catch { say($('adminMsg'), 'Não foi possível mudar.', 'err'); }
+  catch { say($('adminMsg'), 'Não deu para abrir/fechar as inscrições. Tente de novo.', 'err', 6000); }
 }
 
-async function copy() {
-  try { await navigator.clipboard.writeText(shareUrl); say($('copyMsg'), 'Link copiado!', 'ok'); }
-  catch { say($('copyMsg'), 'Copie o link acima manualmente.', 'err'); }
+async function saveInfo(e) {
+  e.preventDefault();
+  $('infoBtn').disabled = true;
+  try {
+    await setDoc(doc(fb.db, 'state', 'main'), {
+      budget: $('budget').value.trim(), date: $('date').value, place: $('place').value.trim(), note: $('noteIn').value.trim()
+    }, { merge: true });
+    say($('infoMsg'), 'Detalhes salvos! Já aparecem para todo mundo. ✓', 'ok', 5000);
+  } catch { say($('infoMsg'), 'Não deu para salvar. Tente de novo.', 'err', 6000); }
+  finally { $('infoBtn').disabled = false; }
 }
 
 function startPanel(user) {
-  $('whoami').textContent = user.email || '';
+  $('whoami').textContent = user.email ? '· ' + user.email : '';
   $('panel').hidden = false; show(null);
   unsubs.push(onSnapshot(query(collection(fb.db, 'names'), orderBy('createdAt')), s => { names = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }));
   unsubs.push(onSnapshot(collection(fb.db, 'matches'), s => { matches = {}; s.docs.forEach(d => matches[d.id] = d.data()); render(); }));
   unsubs.push(onSnapshot(doc(fb.db, 'state', 'main'), s => {
     const d = s.exists() ? s.data() : {};
-    state = { signupOpen: d.signupOpen !== false, drawn: d.drawn === true };
+    state = { ...d, signupOpen: d.signupOpen !== false, drawn: d.drawn === true };
     render();
   }));
 }
@@ -238,43 +302,59 @@ async function googleLogin() {
   say($('loginMsg'), '');
   try {
     if (EMU) {
-      // the auth emulator accepts an unsigned fake Google token
       const email = new URLSearchParams(location.search).get('as') || 'admin@example.com';
       await signInWithCredential(fb.auth, GoogleAuthProvider.credential(JSON.stringify({ sub: 'g-' + email, email, email_verified: true })));
     } else {
-      await signInWithPopup(fb.auth, new GoogleAuthProvider());
+      try { await signInWithPopup(fb.auth, new GoogleAuthProvider()); }
+      catch (e) {
+        if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) await signInWithRedirect(fb.auth, new GoogleAuthProvider());
+        else throw e;
+      }
     }
   } catch (e) {
     say($('loginMsg'), e && e.code === 'auth/unauthorized-domain'
-      ? 'Este domínio não está autorizado no Firebase (Authentication → Configurações → Domínios autorizados).'
-      : 'Não foi possível entrar. O login com Google está ativado no Firebase?', 'err');
+      ? 'Este endereço não está autorizado no Firebase (Authentication → Configurações → Domínios autorizados).'
+      : e && e.code === 'auth/popup-closed-by-user' ? 'A janela do Google foi fechada. Tente de novo.'
+      : 'Não deu para entrar. Se abriu pelo WhatsApp, tente abrir o link no navegador (Safari/Chrome).', 'err');
   }
 }
 
 $('googleBtn').onclick = googleLogin;
 $('switchBtn').onclick = () => signOut(fb.auth);
 $('logoutBtn').onclick = () => signOut(fb.auth);
-$('copyBtn').onclick = copy;
+$('waBtn').onclick = () => { window.open('https://wa.me/?text=' + encodeURIComponent(inviteText()), '_blank', 'noopener'); };
+$('copyBtn').onclick = async () => { const ok = await copyText(inviteText()); say($('copyMsg'), ok ? 'Convite copiado! É só colar no grupo. 📋' : 'Não deu para copiar. Selecione o link acima.', ok ? 'ok' : 'err', 4000); };
+$('shareBtn').onclick = async () => { try { await navigator.share({ title: 'Amigo Secreto', text: inviteText() }); } catch {} };
+$('nudgeBtn').onclick = () => {
+  const missing = names.filter(p => !(p.wish || '').trim()).map(p => p.name);
+  const text = `🎁 Falta a lista de desejos de: ${missing.join(', ')}. Bora capricharrr! ${shareUrl}`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+};
 $('drawBtn').onclick = draw;
-$('includeAllBtn').onclick = includeLate;
+$('includeBtn').onclick = includeLate;
 $('undoBtn').onclick = undo;
 $('revealBtn').onclick = () => { revealed = !revealed; render(); };
 $('toggleSignup').onclick = toggleSignup;
+$('infoForm').addEventListener('submit', saveInfo);
+document.addEventListener('visibilitychange', () => { if (document.hidden && revealed) { revealed = false; render(); } });
 
 fb = init();
 if (!fb) show('v-setup');
-else onAuthStateChanged(fb.auth, async user => {
-  unsubs.forEach(u => u()); unsubs = [];
-  $('panel').hidden = true;
-  if (!user || user.isAnonymous) return show('v-login');
-  try {
-    await getDocs(query(collection(fb.db, 'matches'), limit(1)));   // only the organizer may list matches
-    startPanel(user);
-  } catch {
-    $('deniedEmail').textContent = user.email || '';
-    show('v-denied');
-  }
-});
+else {
+  if (!EMU) getRedirectResult(fb.auth).catch(() => {});
+  onAuthStateChanged(fb.auth, async user => {
+    unsubs.forEach(u => u()); unsubs = []; infoLoaded = false;
+    $('panel').hidden = true;
+    if (!user || user.isAnonymous) return show('v-login');
+    try {
+      await getDocs(query(collection(fb.db, 'matches'), limit(1)));   // only the organizer can read this without being a participant
+      startPanel(user);
+    } catch {
+      $('deniedEmail').textContent = user.email || '';
+      show('v-denied');
+    }
+  });
+}
 </script>
 </body>
 </html>
