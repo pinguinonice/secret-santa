@@ -29,8 +29,9 @@ const SHOTS = process.env.SHOTS || '.';
       const p = await ctx(); ppl[n] = p;
       await p.goto(B + '?emu=' + EMU);
       await p.waitForSelector('#v-start:not([hidden])', T);
-      await p.fill('#nameIn', n); await p.fill('#wishIn', wish); await p.click('#joinBtn');
-      await p.waitForSelector('#v-me:not([hidden])', T); });
+      await p.fill('#nameIn', n); await p.click('#joinBtn');
+      await p.waitForSelector('#v-me:not([hidden])', T);
+      if (wish) { await p.fill('#wishEdit', wish); await p.waitForFunction(() => /✓/.test(document.querySelector('#saved').textContent), null, T); } });
   }
   const ana = ppl['Ana Souza'];
   await step('event info chips visible to participants', () => ana.waitForFunction(() => document.querySelector('#info').textContent.includes('R$ 100'), null, T));
