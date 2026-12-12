@@ -78,7 +78,7 @@ const show = v => { views.forEach(x => $(x).hidden = x !== v); $('loginCard').pa
 let fb, names = [], matches = {}, state = { signupOpen: true, drawn: false }, revealed = false;
 let unsubs = [];
 
-const shareUrl = new URL('./' + (EMU ? '?emu=1' : ''), location.href).href;
+const shareUrl = new URL('./' + (EMU ? '?emu=' + encodeURIComponent(new URLSearchParams(location.search).get('emu')) : ''), location.href).href;
 $('shareUrl').textContent = shareUrl;
 
 function render() {

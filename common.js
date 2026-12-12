@@ -4,10 +4,13 @@ import {
 } from './vendor/firebase.js';
 
 // ?emu=1 runs against the local Firebase emulators (for testing only).
-export const EMU = new URLSearchParams(location.search).has('emu');
+const EMU_ID = new URLSearchParams(location.search).get('emu');
+export const EMU = EMU_ID !== null;
+// each ?emu=<name> gets its own isolated emulator project (demo-<name>)
+const EMU_PROJECT = 'demo-' + ((EMU_ID || '').replace(/[^a-z0-9-]/gi, '').toLowerCase() || 'amigo');
 
 export function init() {
-  const cfg = EMU ? { apiKey: 'demo-key', authDomain: 'localhost', projectId: 'demo-amigo' } : firebaseConfig;
+  const cfg = EMU ? { apiKey: 'demo-key', authDomain: 'localhost', projectId: EMU_PROJECT } : firebaseConfig;
   if (!cfg) return null;
   const app = initializeApp(cfg);
   const auth = getAuth(app);
