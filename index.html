@@ -6,26 +6,27 @@
 <title>Amigo Secreto 🎁</title>
 <meta name="description" content="Entre no amigo secreto da turma, deixe sua lista de desejos e descubra quem você tirou.">
 <meta name="theme-color" content="#b3172e">
-<link rel="icon" href="favicon.svg?v=4" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=5" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <div class="hero" role="img" aria-label="Três anjinhos e uma arara voando sobre a serra, ao lado da árvore de Natal">
-    <img class="bg" src="scene.svg?v=4" alt="">
+  <nav class="langs" id="langs"></nav>
+  <div class="hero" role="img" data-t-aria="heroAlt">
+    <img class="bg" src="scene.svg?v=5" alt="">
     <img class="st girl" src="art/girl.webp" alt="">
     <img class="st toddler" src="art/toddler.webp" alt="">
     <img class="st baby" src="art/baby.webp" alt="">
     <img class="st fly" src="art/arara-fly.webp" alt="">
   </div>
-  <h1>Amigo Secreto</h1>
-  <p class="lead" id="lead">Coloque seu nome, conte o que gostaria de ganhar e espere o sorteio.</p>
+  <h1 data-t="appName">Amigo Secreto</h1>
+  <p class="lead" id="lead"></p>
   <p class="lead" id="note" hidden></p>
   <div class="info" id="info" hidden></div>
-  <ol class="steps" aria-label="Etapas">
-    <li id="st1" class="on">1 · Inscrições</li><li id="st2">2 · Sorteio</li><li id="st3">3 · Troca de presentes</li>
+  <ol class="steps" data-t-aria="steps">
+    <li id="st1" class="on" data-t="st1"></li><li id="st2" data-t="st2"></li><li id="st3" data-t="st3"></li>
   </ol>
 </div></header>
 
@@ -34,41 +35,41 @@
   <div>
     <section class="tag" id="card">
       <img class="bough" src="art/bough.webp" width="203" height="240" alt="">
-      <div id="v-loading"><img class="loadbird" src="art/arara-fly.webp" width="110" height="130" alt=""><h2>Só um instantinho…</h2><p class="muted" id="loadNote">Abrindo o saco do Papai Noel.</p></div>
+      <div id="v-loading"><img class="loadbird" src="art/arara-fly.webp" width="110" height="130" alt=""><h2 data-t="loading"></h2><p class="muted" id="loadNote" data-t="loadNote"></p></div>
 
       <div id="v-setup" hidden>
-        <h2>Quase pronto</h2>
-        <p>Quem organiza ainda está preparando esta página. Tente de novo mais tarde.</p>
+        <h2 data-t="setupH"></h2>
+        <p data-t="setupP"></p>
       </div>
 
       <div id="v-error" hidden>
-        <h2>Ops, algo deu errado</h2>
-        <p id="errText">Não foi possível conectar. Confira sua internet e recarregue a página.</p>
+        <h2 data-t="errH"></h2>
+        <p id="errText" data-t="errText"></p>
       </div>
 
       <div id="v-removed" hidden>
         <img class="sideart" src="art/girl.webp" width="120" height="136" alt="">
-        <h2>Você não está mais no sorteio</h2>
-        <p id="removedText">Seu nome saiu da lista. Se foi engano, é só entrar de novo.</p>
-        <div class="row"><button id="rejoinBtn" type="button">Entrar de novo</button></div>
+        <h2 data-t="removedH"></h2>
+        <p id="removedText"></p>
+        <div class="row"><button id="rejoinBtn" type="button" data-t="rejoin"></button></div>
       </div>
 
       <div id="v-start" hidden>
         <form id="joinForm" novalidate>
-          <h2 id="joinTitle">Entre na brincadeira!</h2>
-          <p class="muted" style="margin-top:6px">Só precisa do seu nome. Este aparelho lembra de você.</p>
-          <label for="nameIn">Seu nome</label>
-          <input id="nameIn" maxlength="60" autocomplete="name" autocapitalize="words" enterkeyhint="go" placeholder="Como a turma te chama" aria-describedby="joinMsg">
-          <label for="wishIn">Lista de desejos <span class="muted" style="font-weight:700">(opcional)</span></label>
-          <div class="starters" data-for="wishIn" aria-label="Ideias para começar"></div>
-          <textarea id="wishIn" maxlength="1500" placeholder="Uma ideia por linha. Ex.: Tamanho M, adoro chocolate amargo, nada de caneca 😅"></textarea>
-          <p class="hint">Dá para completar depois. É ela que vai ajudar quem te tirar 🎁</p>
-          <div class="row"><button id="joinBtn" type="submit" class="gold">Quero participar! 🎁</button></div>
+          <h2 id="joinTitle"></h2>
+          <p class="muted" style="margin-top:6px" data-t="joinSub"></p>
+          <label for="nameIn" data-t="nameLabel"></label>
+          <input id="nameIn" maxlength="60" autocomplete="name" autocapitalize="words" enterkeyhint="go" data-t-ph="namePh" aria-describedby="joinMsg">
+          <label for="wishIn"><span data-t="wishLabel"></span> <span class="muted" style="font-weight:700" data-t="optional"></span></label>
+          <div class="starters" data-for="wishIn" data-t-aria="startersAria"></div>
+          <textarea id="wishIn" maxlength="1500" data-t-ph="wishPh"></textarea>
+          <p class="hint" data-t="joinHint"></p>
+          <div class="row"><button id="joinBtn" type="submit" class="gold" data-t="joinBtn"></button></div>
           <div class="msg" id="joinMsg" role="status"></div>
         </form>
         <div id="closedBox" hidden>
-          <h2 id="closedTitle">As inscrições fecharam 🎀</h2>
-          <p id="closedText">Se ainda quiser participar, fale com quem está organizando.</p>
+          <h2 data-t="closedTitle"></h2>
+          <p data-t="closedText"></p>
         </div>
       </div>
 
@@ -91,39 +92,39 @@
                   <circle cx="100" cy="44" r="8" fill="#c99a2e"/>
                 </g>
               </svg>
-              <span class="cta">Abrir meu presente</span>
+              <span class="cta" data-t="openCta"></span>
             </button>
-            <p class="hint" id="openHint">Seu amigo secreto está aqui dentro. Abra quando ninguém estiver olhando 🤫</p>
+            <p class="hint" id="openHint" data-t="openHint"></p>
           </div>
 
           <div id="opened" hidden>
-            <p class="kicker">Você tirou…</p>
+            <p class="kicker" data-t="youGot"></p>
             <h2 class="big reveal" id="matchName" tabindex="-1"></h2>
-            <span class="seal">🤫 Segredo!</span>
-            <h3 style="margin-top:22px" id="matchWishTitle">O que ela quer ganhar</h3>
+            <span class="seal" data-t="seal"></span>
+            <h3 style="margin-top:22px" id="matchWishTitle"></h3>
             <div class="wishbox">
               <ul class="wishes" id="matchWish"></ul>
-              <p class="muted" id="noWish" hidden style="margin:4px 0">Ainda não tem lista de desejos. Quando escrever, aparece aqui na hora.</p>
+              <p class="muted" id="noWish" hidden style="margin:4px 0" data-t="noWish"></p>
             </div>
             <p class="hint" id="wishMeta"></p>
             <p id="budgetNote" class="hint" hidden></p>
             <div class="row links">
-              <button type="button" class="link" id="hideBtn">Esconder de novo</button>
-              <button type="button" class="link" id="copyWishBtn">Copiar lista</button>
+              <button type="button" class="link" id="hideBtn" data-t="hideBtn"></button>
+              <button type="button" class="link" id="copyWishBtn" data-t="copyWish"></button>
             </div>
           </div>
         </div>
 
         <div id="waitArea" hidden>
-          <p class="kicker">Você está na brincadeira como</p>
+          <p class="kicker" data-t="youAreIn"></p>
           <h2 class="big" id="myName" tabindex="-1"></h2>
           <img class="waitart" src="art/bell2.webp" width="110" height="114" alt="">
           <p id="waitText"></p>
           <div id="drawBox" hidden>
             <hr class="dash">
-            <h3>Todo mundo já entrou?</h3>
-            <p class="muted" style="margin-top:4px">Qualquer participante pode fazer o sorteio. Quem entrar depois é incluído automaticamente.</p>
-            <div class="row"><button type="button" class="gold" id="drawBtn">Sortear agora</button></div>
+            <h3 data-t="everyoneIn"></h3>
+            <p class="muted" style="margin-top:4px" data-t="anyoneCanDraw"></p>
+            <div class="row"><button type="button" class="gold" id="drawBtn" data-t="drawNow"></button></div>
             <div class="msg" id="drawMsg" role="status"></div>
           </div>
         </div>
@@ -131,44 +132,46 @@
     </section>
 
     <section class="tag small" id="myWishCard" hidden aria-labelledby="myWishTitle">
-      <h3 id="myWishTitle">Sua lista de desejos</h3>
-      <div id="nudge" class="banner warn" hidden style="margin-top:12px">Alguém tirou você e está esperando sua lista! Conte pelo menos um tamanho ou algo que você adora. 💛</div>
-      <p class="hint" style="margin-top:4px">Uma ideia por linha. Salva sozinha enquanto você escreve.</p>
-      <div class="starters" data-for="wishEdit" aria-label="Ideias para começar"></div>
-      <label for="wishEdit" class="sr-only">Sua lista de desejos</label>
-      <textarea id="wishEdit" maxlength="1500" placeholder="Ex.: Tamanho M&#10;Adoro: chá, livros de suspense&#10;Não quero: caneca 😅"></textarea>
+      <h3 id="myWishTitle" data-t="myWishTitle"></h3>
+      <div id="nudge" class="banner warn" hidden style="margin-top:12px" data-t="nudge"></div>
+      <p class="hint" style="margin-top:4px" data-t="wishHelp"></p>
+      <div class="starters" data-for="wishEdit" data-t-aria="startersAria"></div>
+      <label for="wishEdit" class="sr-only" data-t="myWishTitle"></label>
+      <textarea id="wishEdit" maxlength="1500" data-t-ph="wishEditPh"></textarea>
       <div class="saved" id="saved" role="status" aria-live="polite"></div>
-      <p class="hint">💡 Quanto mais dicas, mais fácil acertar o seu presente.</p>
+      <p class="hint" data-t="moreHints"></p>
       <div class="row links">
-        <button type="button" class="link" id="logoutBtn">Não sou <span id="meShort"></span> · trocar de pessoa</button>
-        <button type="button" class="link danger" id="leaveBtn">Desistir de participar</button>
+        <button type="button" class="link" id="logoutBtn"></button>
+        <button type="button" class="link danger" id="leaveBtn" data-t="leave"></button>
       </div>
       <div class="msg" id="meMsg" role="status"></div>
-      <p class="hint">📌 Para voltar depois, abra este mesmo link (salve nos favoritos). <button type="button" class="link" id="copyLinkBtn" style="min-height:0;padding:0">Copiar link</button></p>
+      <p class="hint"><span data-t="bookmark"></span> <button type="button" class="link" id="copyLinkBtn" style="min-height:0;padding:0" data-t="copyLink"></button></p>
     </section>
   </div>
 
   <aside aria-labelledby="peopleTitle">
     <img class="perch" src="art/arara.webp" width="285" height="300" alt="">
-    <h2 id="peopleTitle"><span class="count" id="count">0</span> <span id="countLabel">pessoas na brincadeira</span></h2>
-    <p class="side-note" id="pickNote" hidden>Já entrou antes? <strong>Toque no seu nome</strong> para continuar neste aparelho.</p>
+    <h2 id="peopleTitle"><span class="count" id="count">0</span> <span id="countLabel"></span></h2>
+    <p class="side-note" id="pickNote" hidden data-t-html="pickNote"></p>
     <ul class="people" id="people" aria-live="off"></ul>
     <div id="pickConfirm" class="banner" hidden style="margin-top:14px">
       <p id="pickQ"></p>
-      <div class="row" style="margin-top:8px"><button type="button" id="pickYes">Sim, sou eu</button><button type="button" class="alt" id="pickNo" style="color:var(--ink)">Não</button></div>
+      <div class="row" style="margin-top:8px"><button type="button" id="pickYes" data-t="pickYes"></button><button type="button" class="alt" id="pickNo" style="color:var(--ink)" data-t="pickNo"></button></div>
     </div>
     <p class="side-note" id="statusLine"></p>
   </aside>
 </main>
 </div></div>
 
-<footer><div class="wrap">Feito com 💛 (e uma arara 🦜) para a nossa turma. Sem senha: o sorteio é na base da confiança, então não espie o presente dos outros! 🎄☀️</div></footer>
+<footer><div class="wrap" data-t="footer"></div></footer>
 
 <script type="module">
 import {
   init, $, nameKey, cleanName, tidyWish, say, store, runDraw, slotIn, takeOut,
   renderInfo, renderWish, countdownText, confetti, copyText, reduceMotion, watchOnline
-} from './common.js?v=4';
+} from './common.js?v=5';
+import { t, initI18n, onLang } from './i18n.js?v=5';
+initI18n();
 watchOnline();
 import {
   signInAnonymously, onAuthStateChanged, doc, collection, query, orderBy,
@@ -187,9 +190,10 @@ let stopMatch = null, slotting = false, opened = false, pickKey = null;
 const known = new Set();
 const got = { names: false, state: false };
 
-const STARTERS = ['👕 Tamanho de roupa: ', '👟 Calçado: ', '💛 Adoro: ', '🚫 Não quero: ', '🎨 Cores favoritas: ', '🔗 Link: '];
-document.querySelectorAll('.starters').forEach(box => {
-  for (const s of STARTERS) {
+function renderStarters() {
+ document.querySelectorAll('.starters').forEach(box => {
+  box.innerHTML = '';
+  for (const s of t('starters')) {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = s.trim().replace(/:$/, '');
     b.onclick = () => {
@@ -201,7 +205,9 @@ document.querySelectorAll('.starters').forEach(box => {
     };
     box.append(b);
   }
-});
+ });
+}
+renderStarters();
 
 function fail(text) { $('errText').textContent = text; show('v-error'); }
 const me = () => session && names.find(p => p.id === session.key);
@@ -214,25 +220,25 @@ function renderHeader() {
   $('st3').className = d ? 'on' : '';
   const m = me();
   $('lead').textContent = !d
-    ? (m ? `Oba, ${first(m.name)}! Agora é esperar o sorteio. Enquanto isso, capriche na lista de desejos.` : 'Coloque seu nome, conte o que gostaria de ganhar e espere o sorteio.')
-    : (m ? 'O sorteio já foi feito! Abra seu presente para ver quem você tirou.' : 'O sorteio já foi feito! Já participa? Toque no seu nome para ver quem você tirou.');
+    ? (m ? t('leadMe', first(m.name)) : t('leadNew'))
+    : (m ? t('leadDrawnMe') : t('leadDrawnNew'));
   $('note').textContent = state.note || ''; $('note').hidden = !state.note;
   renderInfo($('info'), state);
   const cd = countdownText(state.date);
   if (cd) { const c = document.createElement('span'); c.className = 'chip gold'; c.textContent = '🎄 ' + cd; $('info').append(c); $('info').hidden = false; }
-  document.title = d ? '🎁 Amigo Secreto: sorteio feito!' : 'Amigo Secreto 🎁';
+  document.title = d ? t('titleDrawn') : t('appName') + ' 🎁';
 }
 
 function renderPeople() {
   const m = me();
   $('count').textContent = names.length;
-  $('countLabel').textContent = names.length === 1 ? 'pessoa na brincadeira' : 'pessoas na brincadeira';
+  $('countLabel').textContent = names.length === 1 ? t('person1') : t('personN');
   const ul = $('people'); ul.innerHTML = '';
   const picking = !m && current === 'v-start' || current === 'v-removed';
   ul.classList.toggle('pick', picking);
   $('pickNote').hidden = !(picking && names.length > 0);
   if (names.length === 0) {
-    for (const t of ['Seja a primeira pessoa! ✨', '…', '…']) { const li = document.createElement('li'); li.className = 'ghost'; li.textContent = t; ul.append(li); }
+    for (const x of [t('ghostFirst'), '…', '…']) { const li = document.createElement('li'); li.className = 'ghost'; li.textContent = x; ul.append(li); }
   }
   for (const p of names) {
     const li = document.createElement('li');
@@ -241,21 +247,21 @@ function renderPeople() {
     if (picking) {
       const b = document.createElement('button');
       b.type = 'button'; b.textContent = p.name;
-      b.setAttribute('aria-label', `Sou ${p.name}`);
+      b.setAttribute('aria-label', t('iAm', p.name));
       b.onclick = () => askPick(p);
       li.append(b);
     } else {
-      li.textContent = p.name + (m && p.id === m.id ? ' (você)' : '');
+      li.textContent = p.name + (m && p.id === m.id ? t('youTag') : '');
       if (m && p.id === m.id) li.classList.add('me');
     }
     ul.append(li);
   }
   const n = names.length;
   $('statusLine').textContent = state.drawn
-    ? (state.signupOpen ? 'Sorteio feito! Quem entrar agora é incluído automaticamente.' : 'Sorteio feito! 🎉')
-    : !state.signupOpen ? 'Inscrições fechadas.'
-    : n < 3 ? `Precisa de pelo menos 3 pessoas para sortear. ${n ? 'Faltam ' + (3 - n) + '!' : ''}`
-    : 'Inscrições abertas: chama a galera!';
+    ? (state.signupOpen ? t('statusDrawnOpen') : t('statusDrawn'))
+    : !state.signupOpen ? t('statusClosed')
+    : n < 3 ? t('statusFew', n ? 3 - n : 0)
+    : t('statusOpen');
 }
 
 function setBanner(html, kind) {
@@ -263,7 +269,7 @@ function setBanner(html, kind) {
   if (!html) { b.hidden = true; return; }
   b.className = 'banner ' + (kind || ''); b.textContent = ''; b.append(...html); b.hidden = false;
 }
-const P = t => { const p = document.createElement('p'); p.textContent = t; return p; };
+const P = x => { const p = document.createElement('p'); p.textContent = x; return p; };
 
 function render() {
   renderHeader();
@@ -272,15 +278,13 @@ function render() {
 
   if (!m) {
     if (session && session.key && store.get('myKey') === session.key) {
-      $('removedText').textContent = state.drawn
-        ? 'Seu nome saiu da lista (quem organiza te removeu ou você desistiu). Se foi engano, fale com quem organiza.'
-        : 'Seu nome saiu da lista. Se foi engano, é só entrar de novo.';
+      $('removedText').textContent = state.drawn ? t('removedDrawn') : t('removedNot');
       show('v-removed');
     } else {
       const open = state.signupOpen;
       $('joinForm').hidden = !open;
       $('closedBox').hidden = open;
-      $('joinTitle').textContent = state.drawn ? 'Chegou agora? Ainda dá tempo!' : 'Entre na brincadeira!';
+      $('joinTitle').textContent = state.drawn ? t('joinTitleLate') : t('joinTitle');
       if (current !== 'v-start') show('v-start');
     }
     $('myWishCard').hidden = true;
@@ -291,7 +295,7 @@ function render() {
   store.set('myKey', m.id);
   if (current !== 'v-me') { show('v-me'); }
   $('myWishCard').hidden = false;
-  $('meShort').textContent = first(m.name);
+  $('logoutBtn').textContent = t('notMe', first(m.name));
   if (document.activeElement !== $('wishEdit') && !saveTimer) $('wishEdit').value = m.wish || '';
   $('nudge').hidden = !(state.drawn && !(m.wish || '').trim());
   $('leaveBtn').hidden = false;
@@ -300,15 +304,15 @@ function render() {
   if (state.drawn && match) {
     $('waitArea').hidden = true; $('matchArea').hidden = false;
     const r = names.find(p => p.id === match.receiverKey);
-    const rname = (r && r.name) || match.receiverName || 'Alguém';
+    const rname = (r && r.name) || match.receiverName || t('someone');
     const changed = last && last.r && last.r !== match.receiverKey;
     if (changed) {
-      setBanner([P('⚠️ Atenção: seu amigo secreto mudou!'), P('Alguém entrou ou saiu do sorteio e os pares foram ajustados. Abra o presente de novo para ver quem você tirou agora.')], 'warn');
+      setBanner([P(t('changedH')), P(t('changedP'))], 'warn');
       if (opened) { opened = false; }
     } else if (!$('banner').dataset.keep) setBanner(null);
     $('wrapped').hidden = opened; $('opened').hidden = !opened;
     $('matchName').textContent = rname;
-    $('matchWishTitle').textContent = `O que ${first(rname)} quer ganhar`;
+    $('matchWishTitle').textContent = t('wishTitle', first(rname));
     const n = renderWish($('matchWish'), r && r.wish);
     $('noWish').hidden = n > 0;
     const wAt = r && r.wishAt && r.wishAt.toMillis ? r.wishAt.toMillis() : 0;
@@ -316,27 +320,27 @@ function render() {
     $('wishMeta').textContent = '';
     if (wAt) {
       const ago = timeAgo(wAt);
-      $('wishMeta').append('Atualizada ' + ago + ' ');
-      if (seenAt && wAt > seenAt) { const s = document.createElement('span'); s.className = 'pill new'; s.textContent = '✨ Novo!'; $('wishMeta').append(s); }
+      $('wishMeta').append(t('updated', ago));
+      if (seenAt && wAt > seenAt) { const s = document.createElement('span'); s.className = 'pill new'; s.textContent = t('newPill'); $('wishMeta').append(s); }
     }
     if (opened) store.set('wishSeen:' + match.receiverKey, Math.max(wAt, 1));
     $('budgetNote').hidden = !state.budget;
-    $('budgetNote').textContent = state.budget ? `💰 Lembre: valor combinado ${state.budget}.` : '';
+    $('budgetNote').textContent = state.budget ? t('budgetNote', state.budget) : '';
     if (opened) store.set('last', { r: match.receiverKey, round: match.round || 0 });
   } else {
     $('matchArea').hidden = true; $('waitArea').hidden = false;
     $('myName').textContent = m.name;
     if (!state.drawn && last && last.r) {
-      setBanner([P('🔄 O sorteio foi desfeito por quem organiza. Seu par anterior não vale mais: espere o novo sorteio.')], 'warn');
+      setBanner([P(t('undoneBanner'))], 'warn');
     } else if (!$('banner').dataset.keep) setBanner(null);
     $('waitText').textContent = !state.drawn
-      ? 'Quando o sorteio acontecer, é só abrir este mesmo link de novo: seu amigo secreto vai aparecer aqui. Não precisa fazer mais nada.'
-      : match === undefined || slotting ? 'Você chegou depois do sorteio. Estamos te incluindo… 🎁'
-      : 'Você chegou depois do sorteio. Assim que der para te incluir, seu amigo secreto aparece aqui, sem precisar recarregar.';
+      ? t('waitPre')
+      : match === undefined || slotting ? t('waitSlotting')
+      : t('waitLate');
     const canDraw = !state.drawn && names.length >= 3;
     $('drawBox').hidden = state.drawn;
     $('drawBtn').disabled = !canDraw;
-    if (!armed.draw) $('drawBtn').textContent = canDraw ? `Sortear agora (${names.length} pessoas)` : `Faltam ${3 - names.length} para sortear`;
+    if (!armed.draw) $('drawBtn').textContent = canDraw ? t('drawNowN', names.length) : t('missingN', 3 - names.length);
     if (state.drawn && match === null && !slotting) autoSlot(m);
   }
   renderPeople();
@@ -344,10 +348,10 @@ function render() {
 
 function timeAgo(ms) {
   const s = Math.max(0, (Date.now() - ms) / 1000);
-  if (s < 90) return 'agora há pouco';
-  if (s < 3600) return `há ${Math.round(s / 60)} min`;
-  if (s < 86400) return `há ${Math.round(s / 3600)} h`;
-  return `há ${Math.round(s / 86400)} dia(s)`;
+  if (s < 90) return t('agoNow');
+  if (s < 3600) return t('agoMin', Math.round(s / 60));
+  if (s < 86400) return t('agoH', Math.round(s / 3600));
+  return t('agoD', Math.round(s / 86400));
 }
 
 async function autoSlot(m) {
@@ -377,7 +381,7 @@ function watchMatch() {
 }
 
 function liveReveal() {
-  setBanner([P('🎁 O sorteio saiu! Abra seu presente para ver quem você tirou.')], 'ok');
+  setBanner([P(t('liveReveal'))], 'ok');
   setTimeout(() => $('matchArea').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' }), 60);
   if (navigator.vibrate) try { navigator.vibrate([60, 40, 60]); } catch {}
 }
@@ -412,15 +416,15 @@ async function join(e) {
   const name = cleanName($('nameIn').value), wish = tidyWish($('wishIn').value);
   const key = nameKey(name);
   $('nameIn').removeAttribute('aria-invalid');
-  if (!name || !key) { $('nameIn').setAttribute('aria-invalid', 'true'); $('nameIn').focus(); return say($('joinMsg'), 'Escreva seu nome (com pelo menos uma letra).', 'err'); }
+  if (!name || !key) { $('nameIn').setAttribute('aria-invalid', 'true'); $('nameIn').focus(); return say($('joinMsg'), t('nameMissing'), 'err'); }
   const dup = names.find(p => p.id === key);
   if (dup) {
-    say($('joinMsg'), `Já tem “${dup.name}” na brincadeira. É você? Toque no seu nome na lista. É outra pessoa? Acrescente o sobrenome ou uma inicial.`, 'err');
+    say($('joinMsg'), t('dup', dup.name), 'err');
     askPick(dup);
     return;
   }
   $('joinBtn').disabled = true;
-  say($('joinMsg'), 'Colocando seu nome no saco do Papai Noel…');
+  say($('joinMsg'), t('joining'));
   try {
     const b = writeBatch(fb.db);
     b.set(doc(fb.db, 'names', key), { name, wish, createdAt: serverTimestamp(), ...(wish ? { wishAt: serverTimestamp() } : {}) });
@@ -429,19 +433,19 @@ async function join(e) {
     $('nameIn').value = ''; $('wishIn').value = '';
     say($('joinMsg'), '');
     $('banner').dataset.keep = '1';
-    setBanner([P(`Pronto, ${first(name)}! Você está na brincadeira 🎉`), P('Este aparelho já lembra de você. Para entrar em outro, é só tocar no seu nome na lista.')], 'ok');
+    setBanner([P(t('joinedH', first(name))), P(t('joinedP'))], 'ok');
     setTimeout(() => delete $('banner').dataset.keep, 8000);
     window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
     confetti(18);
   } catch (err) {
     console.warn('join failed', err);
-    say($('joinMsg'), state.signupOpen ? 'Não deu certo. Talvez alguém tenha usado esse nome agorinha. Tente de novo.' : 'As inscrições acabaram de fechar.', 'err');
+    say($('joinMsg'), state.signupOpen ? t('joinFail') : t('joinClosed'), 'err');
   } finally { $('joinBtn').disabled = false; }
 }
 
 function askPick(p) {
   pickKey = p.id;
-  $('pickQ').textContent = `Você é ${p.name}?`;
+  $('pickQ').textContent = t('pickQ', p.name);
   $('pickConfirm').hidden = false;
   $('pickYes').focus();
 }
@@ -454,10 +458,10 @@ async function pickYes() {
     say($('joinMsg'), '');
     const p = names.find(x => x.id === key);
     $('banner').dataset.keep = '1';
-    setBanner([P(`Que bom te ver, ${first(p ? p.name : '')}! 🎄`)], 'ok');
+    setBanner([P(t('welcomeBack', first(p ? p.name : '')))], 'ok');
     setTimeout(() => delete $('banner').dataset.keep, 5000);
     window.scrollTo({ top: 0 });
-  } catch { say($('joinMsg'), 'Não deu certo. Tente de novo.', 'err'); }
+  } catch { say($('joinMsg'), t('retry'), 'err'); }
   finally { $('pickYes').disabled = false; }
 }
 
@@ -465,19 +469,19 @@ async function pickYes() {
 let saveTimer = null;
 function queueSave() {
   clearTimeout(saveTimer);
-  $('saved').textContent = 'Escrevendo…';
+  $('saved').textContent = t('writing');
   saveTimer = setTimeout(saveWish, 900);
 }
 async function saveWish() {
   clearTimeout(saveTimer);
   const m = me(); if (!m) { saveTimer = null; return; }
   const wish = tidyWish($('wishEdit').value);
-  if (wish === (m.wish || '')) { saveTimer = null; $('saved').textContent = '✓ Salvo'; return; }
-  $('saved').textContent = 'Salvando…';
+  if (wish === (m.wish || '')) { saveTimer = null; $('saved').textContent = t('saved'); return; }
+  $('saved').textContent = t('saving');
   try {
     await updateDoc(doc(fb.db, 'names', m.id), { wish, wishAt: serverTimestamp() });
-    $('saved').textContent = state.drawn ? '✓ Salvo: quem te tirou já vê esta versão' : '✓ Salvo';
-  } catch { $('saved').textContent = 'Não deu para salvar. Confira a internet; vamos tentar de novo.'; setTimeout(saveWish, 4000); }
+    $('saved').textContent = state.drawn ? t('savedDrawn') : t('saved');
+  } catch { $('saved').textContent = t('saveFail'); setTimeout(saveWish, 4000); }
   finally { saveTimer = null; }
 }
 window.addEventListener('beforeunload', e => { if (saveTimer) { saveWish(); e.preventDefault(); e.returnValue = ''; } });
@@ -494,25 +498,25 @@ function arm(id, label, ms = 5000) {
 armed.draw = null;
 
 async function draw() {
-  if (!armed.drawBtn) { arm('drawBtn', `Confirmar: sortear com ${names.length} pessoas?`); armed.draw = true; return; }
+  if (!armed.drawBtn) { arm('drawBtn', t('confirmDraw', names.length)); armed.draw = true; return; }
   arm('drawBtn'); armed.draw = null;
   $('drawBtn').disabled = true;
-  say($('drawMsg'), 'Sorteando… 🥁');
+  say($('drawMsg'), t('drawing'));
   try { await runDraw(fb.db, names); say($('drawMsg'), ''); }
-  catch (e) { say($('drawMsg'), e.message === 'already' ? 'Alguém acabou de sortear! 🎉' : e.message === 'few' ? 'Precisa de pelo menos 3 pessoas.' : 'Não deu certo. Tente de novo.', e.message === 'already' ? 'ok' : 'err', 6000); }
+  catch (e) { say($('drawMsg'), e.message === 'already' ? t('drewAlready') : e.message === 'few' ? t('needThree') : t('retry'), e.message === 'already' ? 'ok' : 'err', 6000); }
   finally { $('drawBtn').disabled = false; render(); }
 }
 
 async function leave() {
   const m = me(); if (!m) return;
-  if (!arm('leaveBtn', state.drawn ? 'Tem certeza? Você sai e quem te tirou ganha outro par. Toque de novo' : 'Tem certeza? Seu nome e sua lista serão apagados. Toque de novo')) return;
+  if (!arm('leaveBtn', state.drawn ? t('leaveDrawn') : t('leaveNot'))) return;
   try {
     await takeOut(fb.db, m.id);
     store.del('myKey'); store.del('last');
     await deleteDoc(doc(fb.db, 'sessions', uid));
-    say($('joinMsg'), 'Você saiu da brincadeira. Se mudar de ideia, é só entrar de novo.', 'ok', 8000);
+    say($('joinMsg'), t('left'), 'ok', 8000);
   } catch (e) {
-    say($('meMsg'), e.message === 'small' ? 'Com 3 pessoas ou menos não dá para sair agora. Fale com quem organiza.' : 'Não deu para sair. Tente de novo.', 'err', 8000);
+    say($('meMsg'), e.message === 'small' ? t('leaveSmall') : t('leaveFail'), 'err', 8000);
   }
 }
 
@@ -523,7 +527,7 @@ async function logout() {
     await deleteDoc(doc(fb.db, 'sessions', uid));
     opened = false;
     window.scrollTo({ top: 0 });
-  } catch { say($('meMsg'), 'Não deu certo. Tente de novo.', 'err'); }
+  } catch { say($('meMsg'), t('retry'), 'err'); }
 }
 
 $('joinForm').addEventListener('submit', join);
@@ -539,15 +543,16 @@ $('openBtn').onclick = openGift;
 $('hideBtn').onclick = () => { opened = false; render(); $('openBtn').focus(); };
 $('copyWishBtn').onclick = async () => {
   const r = match && names.find(p => p.id === match.receiverKey);
-  const ok = await copyText(`Lista de ${r ? r.name : ''}:\n${(r && r.wish) || '(vazia)'}`);
-  say($('meMsg'), ok ? 'Lista copiada! 🎁' : 'Não deu para copiar.', ok ? 'ok' : 'err', 3000);
+  const ok = await copyText(t('listOf', r ? r.name : '', r && r.wish));
+  say($('meMsg'), ok ? t('copiedList') : t('copyFail'), ok ? 'ok' : 'err', 3000);
 };
 $('copyLinkBtn').onclick = async () => {
   const ok = await copyText(location.href.split('#')[0]);
-  say($('meMsg'), ok ? 'Link copiado! Salve onde for fácil de achar. 📌' : 'Não deu para copiar.', ok ? 'ok' : 'err', 4000);
+  say($('meMsg'), ok ? t('linkCopied') : t('copyFail'), ok ? 'ok' : 'err', 4000);
 };
 
-const slow = setTimeout(() => { $('loadNote').textContent = 'Está demorando mais que o normal. Confira sua internet.'; }, 10000);
+const slow = setTimeout(() => { $('loadNote').dataset.t = 'slow'; $('loadNote').textContent = t('slow'); }, 10000);
+onLang(() => { renderStarters(); render(); });
 
 fb = init();
 if (!fb) { clearTimeout(slow); show('v-setup'); }
@@ -558,7 +563,7 @@ else {
     got.names = true; if (!s.metadata.fromCache) clearTimeout(slow);
     if (firstLoad) names.forEach(p => known.add(p.id));
     render();
-  }, () => fail('Não foi possível carregar a lista. Quem organiza precisa conferir a configuração.'));
+  }, () => fail(t('loadFail')));
   onSnapshot(doc(fb.db, 'state', 'main'), s => {
     const d = s.exists() ? s.data() : {};
     const wasDrawn = state.drawn;
@@ -571,7 +576,7 @@ else {
   let started = false;
   onAuthStateChanged(fb.auth, user => {
     if (!user) {
-      signInAnonymously(fb.auth).catch(() => fail('Não foi possível conectar. Confira sua internet e recarregue.'));
+      signInAnonymously(fb.auth).catch(() => fail(t('connectFail')));
       return;
     }
     if (started) return;

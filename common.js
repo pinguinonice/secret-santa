@@ -1,4 +1,5 @@
-import { firebaseConfig } from './config.js?v=4';
+import { firebaseConfig } from './config.js?v=5';
+import { t, locale } from './i18n.js?v=5';
 import {
   initializeApp, getAuth, connectAuthEmulator, getFirestore, connectFirestoreEmulator,
   doc, collection, getDocs, runTransaction, serverTimestamp, writeBatch
@@ -144,15 +145,15 @@ export function daysUntil(iso) {
 export function fmtDate(iso) {
   if (!iso) return '';
   const [y, mo, d] = iso.split('-').map(Number);
-  return new Date(y, mo - 1, d).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '');
+  return new Date(y, mo - 1, d).toLocaleDateString(locale(), { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '');
 }
 export function countdownText(iso) {
   const n = daysUntil(iso);
   if (n === null) return '';
-  if (n > 1) return `Faltam ${n} dias para a troca`;
-  if (n === 1) return 'É amanhã! 🎅';
-  if (n === 0) return 'É hoje! 🎉';
-  return 'A troca já aconteceu 💛';
+  if (n > 1) return t('countdown', n);
+  if (n === 1) return t('tomorrow');
+  if (n === 0) return t('today');
+  return t('past');
 }
 
 // Fill a container with event chips (budget, date, place) using text only.
@@ -178,7 +179,7 @@ export function renderWish(el, text) {
   const lines = (text || '').split('\n').map(l => l.trim()).filter(Boolean);
   for (const line of lines) {
     const li = document.createElement('li');
-    if (/^n[ãa]o quero/i.test(line)) li.className = 'no';
+    if (/^(🚫\s*)?(n[ãa]o quero|no quiero|bitte nicht|ich will nicht|keine?\b|please no|i don.?t want)/i.test(line)) li.className = 'no';
     const parts = line.split(/(https?:\/\/[^\s]+)/g);
     for (const part of parts) {
       if (/^https?:\/\//.test(part)) {
@@ -226,7 +227,7 @@ export async function copyText(text) {
 export function watchOnline() {
   const el = document.createElement('div');
   el.className = 'offline'; el.setAttribute('role', 'status'); el.hidden = navigator.onLine;
-  el.textContent = '📡 Sem internet agora. O que você fizer será enviado quando a conexão voltar.';
+  el.dataset.t = 'offline'; el.textContent = t('offline');
   document.body.appendChild(el);
   addEventListener('offline', () => { el.hidden = false; });
   addEventListener('online', () => { el.hidden = true; });
