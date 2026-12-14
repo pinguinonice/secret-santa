@@ -6,19 +6,17 @@
 <title>Amigo Secreto 🎁</title>
 <meta name="description" content="Entre no amigo secreto da turma, deixe sua lista de desejos e descubra quem você tirou.">
 <meta name="theme-color" content="#b3172e">
-<link rel="icon" href="favicon.svg?v=7" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=8" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header class="band"><div class="wrap">
   <nav class="langs" id="langs"></nav>
   <div class="hero" role="img" data-t-aria="heroAlt">
-    <img class="bg" src="scene.svg?v=7" alt="">
-    <img class="st girl" src="art/girl.webp" alt="">
+    <img class="bg" src="scene.svg?v=8" alt="">
     <img class="st boy" src="art/boy.webp" alt="">
-    <img class="st toddler" src="art/toddler.webp" alt="">
     <img class="st baby" src="art/baby.webp" alt="">
     <img class="st fly" src="art/arara-fly.webp" alt="">
   </div>
@@ -48,7 +46,7 @@
       </div>
 
       <div id="v-removed" hidden>
-        <img class="sideart" src="art/girl.webp" width="120" height="136" alt="">
+        <img class="sideart" src="art/boy.webp" width="120" height="124" alt="">
         <h2 data-t="removedH"></h2>
         <p id="removedText"></p>
         <div class="row"><button id="rejoinBtn" type="button" data-t="rejoin"></button></div>
@@ -163,8 +161,8 @@
 import {
   init, $, nameKey, cleanName, tidyWish, say, store, runDraw, slotIn, takeOut,
   renderInfo, renderWish, countdownText, confetti, copyText, reduceMotion, watchOnline
-} from './common.js?v=7';
-import { t, initI18n, onLang } from './i18n.js?v=7';
+} from './common.js?v=8';
+import { t, initI18n, onLang } from './i18n.js?v=8';
 initI18n();
 watchOnline();
 import {

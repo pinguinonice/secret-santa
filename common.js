@@ -1,5 +1,5 @@
-import { firebaseConfig } from './config.js?v=7';
-import { t, locale } from './i18n.js?v=7';
+import { firebaseConfig } from './config.js?v=8';
+import { t, locale } from './i18n.js?v=8';
 import {
   initializeApp, getAuth, connectAuthEmulator, getFirestore, connectFirestoreEmulator,
   doc, collection, getDocs, runTransaction, serverTimestamp, writeBatch
