@@ -47,24 +47,40 @@ service cloud.firestore {
              .affectedKeys().hasOnly(['drawn', 'drawnAt', 'round']);
     }
 
-    // Participants: names and wish lists are readable by everyone with the link.
+    // Participants: names are readable by everyone with the link. The wish
+    // text itself lives in wishes/{key} (private); here only hasWish/wishAt.
+    // org == true marks an organizer (set by the admin): their page shows
+    // the overview of who signed up and who has a list.
     match /names/{key} {
       allow read: if true;
       allow create: if signedIn()
         && (signupOpen() || isAdmin())
         && key.matches('^[a-z0-9-]{1,60}$')
-        && request.resource.data.keys().hasOnly(['name', 'wish', 'createdAt', 'wishAt'])
+        && request.resource.data.keys().hasOnly(['name', 'wish', 'createdAt'])
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 60
-        && request.resource.data.wish is string
-        && request.resource.data.wish.size() <= 1500
+        && request.resource.data.get('wish', '') == ''
         && request.resource.data.createdAt == request.time;
       allow update: if isAdmin()
         || (isMember() && myKey() == key
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['wish', 'wishAt'])
-            && request.resource.data.wish is string
-            && request.resource.data.wish.size() <= 1500);
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['wish', 'wishAt', 'hasWish'])
+            && !request.resource.data.keys().hasAny(['wish'])
+            && request.resource.data.get('hasWish', false) is bool);
+      allow delete: if isAdmin() || (isMember() && myKey() == key);
+    }
+
+    // Wish lists: only the person and whoever drew them can read them
+    // (not even the admin). Written by the person themselves.
+    match /wishes/{key} {
+      allow read: if isMember()
+        && (myKey() == key
+            || (exists(path('matches', myKey()))
+                && get(path('matches', myKey())).data.receiverKey == key));
+      allow create, update: if (isAdmin() || (isMember() && myKey() == key))
+        && request.resource.data.keys().hasOnly(['text', 'at'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 1500;
       allow delete: if isAdmin() || (isMember() && myKey() == key);
     }
 

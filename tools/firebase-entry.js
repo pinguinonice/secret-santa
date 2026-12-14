@@ -6,5 +6,5 @@ export {
 } from 'firebase/auth';
 export {
   getFirestore, connectFirestoreEmulator, doc, collection, query, orderBy, limit, where,
-  getDoc, getDocs, onSnapshot, writeBatch, serverTimestamp, updateDoc, deleteDoc, setDoc, runTransaction
+  getDoc, getDocs, onSnapshot, writeBatch, serverTimestamp, updateDoc, deleteDoc, deleteField, setDoc, runTransaction
 } from 'firebase/firestore';

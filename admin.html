@@ -6,16 +6,16 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#b3172e">
 <title>Amigo Secreto · Painel</title>
-<link rel="icon" href="favicon.svg?v=8" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=9" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <header class="band" style="padding-bottom:28px"><div class="wrap">
   <nav class="langs" id="langs"></nav>
   <div class="hero mini" role="img" data-t-aria="heroAlt">
-    <img class="bg" src="scene.svg?v=8" alt="">
+    <img class="bg" src="scene.svg?v=9" alt="">
     <img class="st boy" src="art/boy.webp" alt="">
     <img class="st baby" src="art/baby.webp" alt="">
     <img class="st fly" src="art/arara-fly.webp" alt="">
@@ -95,7 +95,9 @@
     </section>
 
     <section class="panel-card" aria-labelledby="h-people">
+      <img class="bluebird" src="art/arara-blue.webp" width="300" height="334" alt="">
       <h2 id="h-people" data-t="peopleH"></h2>
+      <p class="hint" data-t="orgHelp"></p>
       <ul class="plist" id="rows"></ul>
       <p id="empty" class="muted" data-t="empty"></p>
     </section>
@@ -115,15 +117,15 @@
 </div></main>
 
 <script type="module">
-import { init, EMU, $, say, runDraw, slotIn, takeOut, copyText, fmtDate, confetti, watchOnline } from './common.js?v=8';
-import { t, initI18n, onLang, locale } from './i18n.js?v=8';
+import { init, EMU, $, say, runDraw, slotIn, takeOut, copyText, fmtDate, confetti, watchOnline } from './common.js?v=9';
+import { t, initI18n, onLang, locale } from './i18n.js?v=9';
 initI18n();
 document.title = t('adminTitle');
 watchOnline();
 import {
   onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
   signInWithCredential, signOut, doc, collection, query, orderBy, limit, getDocs, onSnapshot,
-  writeBatch, setDoc, serverTimestamp
+  writeBatch, setDoc, updateDoc, deleteField, serverTimestamp
 } from './vendor/firebase.js';
 
 const views = ['v-loading', 'v-setup', 'v-login', 'v-denied'];
@@ -150,7 +152,8 @@ const nameOf = k => (names.find(p => p.id === k) || {}).name || '';
 function render() {
   const drawn = state.drawn;
   const late = names.filter(p => !matches[p.id]);
-  const withWish = names.filter(p => (p.wish || '').trim()).length;
+  const hasList = p => p.hasWish || !!(p.wish || '').trim();
+  const withWish = names.filter(hasList).length;
   $('steps').hidden = false;
   $('st1').className = drawn ? 'done' : 'on'; $('st2').className = drawn ? 'done' : ''; $('st3').className = drawn ? 'on' : '';
   $('nPeople').textContent = names.length;
@@ -181,7 +184,7 @@ function render() {
     who.append(p.name);
     const pills = [];
     if (drawn && !matches[p.id]) pills.push([t('pillLate'), 'new']);
-    if (!(p.wish || '').trim()) pills.push([t('pillNoWish'), 'soft']);
+    if (!hasList(p)) pills.push([t('pillNoWish'), 'soft']);
     for (const [x, c] of pills) { const s = document.createElement('span'); s.className = 'pill ' + c; s.textContent = x; who.append(' ', s); }
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'link danger small';
@@ -191,11 +194,14 @@ function render() {
     btn.setAttribute('aria-label', isArmed ? t('removeConfirmAria', p.name) : t('removeAria', p.name));
     btn.onclick = () => removePerson(p);
     li.append(who, btn);
-    if ((p.wish || '').trim()) {
-      const w = document.createElement('div'); w.className = 'wish'; w.textContent = p.wish; w.title = t('tapToSee');
-      w.onclick = () => w.classList.toggle('open');
-      li.append(w);
-    }
+    const ob = document.createElement('button');
+    ob.type = 'button'; ob.className = 'link small orgbtn' + (p.org ? ' on' : '');
+    ob.textContent = p.org ? t('unOrg') : t('makeOrg');
+    ob.setAttribute('aria-pressed', p.org ? 'true' : 'false');
+    ob.setAttribute('aria-label', p.org ? t('unOrgAria', p.name) : t('makeOrgAria', p.name));
+    ob.onclick = () => toggleOrg(p, ob);
+    const tools = document.createElement('div'); tools.className = 'tools'; tools.append(ob);
+    li.append(tools);
     if (drawn && revealed && matches[p.id]) {
       const g = document.createElement('div'); g.className = 'gets';
       g.textContent = t('gets', nameOf(matches[p.id].receiverKey) || matches[p.id].receiverName);
@@ -263,6 +269,27 @@ async function removePerson(p) {
   render();
 }
 
+async function toggleOrg(p, btn) {
+  btn.disabled = true;
+  try { await updateDoc(doc(fb.db, 'names', p.id), { org: !p.org }); }
+  catch { say($('adminMsg'), t('retry'), 'err', 6000); btn.disabled = false; }
+}
+
+// Lists written before they became private still sit in the public names doc:
+// move them to wishes/{key} (the admin may write there, never read).
+let migrated = false;
+async function migrateWishes() {
+  if (migrated) return; migrated = true;
+  for (const p of names.filter(p => typeof p.wish === 'string')) {
+    try {
+      const b = writeBatch(fb.db);
+      if (p.wish.trim()) b.set(doc(fb.db, 'wishes', p.id), { text: p.wish, at: p.wishAt || serverTimestamp() });
+      b.update(doc(fb.db, 'names', p.id), { wish: deleteField(), hasWish: !!p.wish.trim() });
+      await b.commit();
+    } catch (e) { console.warn('migrate', p.id, e); }
+  }
+}
+
 async function undo() {
   if (!armButton('undoBtn', t('undoQ', Object.keys(matches).length))) return;
   $('undoBtn').disabled = true;
@@ -297,7 +324,7 @@ async function saveInfo(e) {
 function startPanel(user) {
   $('whoami').textContent = user.email ? '· ' + user.email : '';
   $('panel').hidden = false; show(null);
-  unsubs.push(onSnapshot(query(collection(fb.db, 'names'), orderBy('createdAt')), s => { names = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }));
+  unsubs.push(onSnapshot(query(collection(fb.db, 'names'), orderBy('createdAt')), s => { names = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); if (!s.metadata.fromCache) migrateWishes(); }));
   unsubs.push(onSnapshot(collection(fb.db, 'matches'), s => { matches = {}; s.docs.forEach(d => matches[d.id] = d.data()); render(); }));
   unsubs.push(onSnapshot(doc(fb.db, 'state', 'main'), s => {
     const d = s.exists() ? s.data() : {};
@@ -334,7 +361,7 @@ $('waBtn').onclick = () => { window.open('https://wa.me/?text=' + encodeURICompo
 $('copyBtn').onclick = async () => { const ok = await copyText(inviteText()); say($('copyMsg'), ok ? t('inviteCopied') : t('inviteCopyFail'), ok ? 'ok' : 'err', 4000); };
 $('shareBtn').onclick = async () => { try { await navigator.share({ title: t('appName'), text: inviteText() }); } catch {} };
 $('nudgeBtn').onclick = () => {
-  const missing = names.filter(p => !(p.wish || '').trim()).map(p => p.name);
+  const missing = names.filter(p => !p.hasWish && !(p.wish || '').trim()).map(p => p.name);
   const text = t('nudgeText', missing.join(', '), shareUrl);
   window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
 };

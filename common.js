@@ -1,5 +1,5 @@
-import { firebaseConfig } from './config.js?v=8';
-import { t, locale } from './i18n.js?v=8';
+import { firebaseConfig } from './config.js?v=9';
+import { t, locale } from './i18n.js?v=9';
 import {
   initializeApp, getAuth, connectAuthEmulator, getFirestore, connectFirestoreEmulator,
   doc, collection, getDocs, runTransaction, serverTimestamp, writeBatch
@@ -129,7 +129,7 @@ export async function takeOut(db, key, { keepName = false } = {}) {
     }
     b.delete(doc(db, 'matches', key));
   }
-  if (!keepName) b.delete(doc(db, 'names', key));
+  if (!keepName) { b.delete(doc(db, 'names', key)); b.delete(doc(db, 'wishes', key)); }
   await b.commit();
   return changed;
 }

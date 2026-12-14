@@ -6,16 +6,16 @@
 <title>Amigo Secreto 🎁</title>
 <meta name="description" content="Entre no amigo secreto da turma, deixe sua lista de desejos e descubra quem você tirou.">
 <meta name="theme-color" content="#b3172e">
-<link rel="icon" href="favicon.svg?v=8" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=9" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <header class="band"><div class="wrap">
   <nav class="langs" id="langs"></nav>
   <div class="hero" role="img" data-t-aria="heroAlt">
-    <img class="bg" src="scene.svg?v=8" alt="">
+    <img class="bg" src="scene.svg?v=9" alt="">
     <img class="st boy" src="art/boy.webp" alt="">
     <img class="st baby" src="art/baby.webp" alt="">
     <img class="st fly" src="art/arara-fly.webp" alt="">
@@ -126,7 +126,9 @@
     </section>
 
     <section class="tag small" id="myWishCard" hidden aria-labelledby="myWishTitle">
+      <img class="bluebird" src="art/arara-blue.webp" width="300" height="334" alt="">
       <h3 id="myWishTitle" data-t="myWishTitle"></h3>
+      <p class="hint privnote" data-t="privNote"></p>
       <div id="nudge" class="banner warn" hidden style="margin-top:12px" data-t="nudge"></div>
       <div class="starters" data-for="wishEdit" data-t-aria="startersAria"></div>
       <label for="wishEdit" class="sr-only" data-t="myWishTitle"></label>
@@ -138,6 +140,12 @@
         <button type="button" class="link danger" id="leaveBtn" data-t="leave"></button>
       </div>
       <div class="msg" id="meMsg" role="status"></div>
+    </section>
+
+    <section class="tag small" id="orgCard" hidden aria-labelledby="orgTitle">
+      <h3 id="orgTitle" data-t="orgTitle"></h3>
+      <p class="hint" id="orgSum"></p>
+      <ul class="orglist" id="orgList"></ul>
     </section>
   </div>
 
@@ -161,13 +169,13 @@
 import {
   init, $, nameKey, cleanName, tidyWish, say, store, runDraw, slotIn, takeOut,
   renderInfo, renderWish, countdownText, confetti, copyText, reduceMotion, watchOnline
-} from './common.js?v=8';
-import { t, initI18n, onLang } from './i18n.js?v=8';
+} from './common.js?v=9';
+import { t, initI18n, onLang } from './i18n.js?v=9';
 initI18n();
 watchOnline();
 import {
   signInAnonymously, onAuthStateChanged, doc, collection, query, orderBy,
-  onSnapshot, writeBatch, serverTimestamp, updateDoc, deleteDoc, setDoc
+  onSnapshot, writeBatch, serverTimestamp, deleteField, deleteDoc, setDoc
 } from './vendor/firebase.js';
 
 const views = ['v-loading', 'v-setup', 'v-error', 'v-removed', 'v-start', 'v-me'];
@@ -179,6 +187,8 @@ let names = [], state = { signupOpen: true, drawn: false };
 let session;          // undefined = loading, null = none
 let match;            // undefined = loading, null = none
 let stopMatch = null, slotting = false, opened = false, pickKey = null;
+let myWish, rWish;    // wishes/{me}, wishes/{receiver}: private, only me + my Santa
+let stopMyWish = null, stopRWish = null, rWishFor = null, migrating = false, migratedFor = null;
 const known = new Set();
 const got = { names: false, state: false };
 
@@ -285,8 +295,11 @@ function render() {
   if (current !== 'v-me') { show('v-me'); }
   $('myWishCard').hidden = false;
   $('logoutBtn').textContent = t('notMe', first(m.name));
-  if (document.activeElement !== $('wishEdit') && !saveTimer) $('wishEdit').value = m.wish || '';
-  $('nudge').hidden = !(state.drawn && !(m.wish || '').trim());
+  const mine = myWish ? myWish.text || '' : (m.wish || '');
+  if (myWish !== undefined && document.activeElement !== $('wishEdit') && !saveTimer) $('wishEdit').value = mine;
+  if ((m.wish || '').trim() && myWish === null && !migrating && migratedFor !== m.id) migrateWish(m);
+  $('nudge').hidden = !(state.drawn && !m.hasWish && !(m.wish || '').trim());
+  renderOrg(m);
   $('leaveBtn').hidden = false;
 
   const last = store.get('last');
@@ -302,9 +315,10 @@ function render() {
     $('wrapped').hidden = opened; $('opened').hidden = !opened;
     $('matchName').textContent = rname;
     $('matchWishTitle').textContent = t('wishTitle', first(rname));
-    const n = renderWish($('matchWish'), r && r.wish);
-    $('noWish').hidden = n > 0;
-    const wAt = r && r.wishAt && r.wishAt.toMillis ? r.wishAt.toMillis() : 0;
+    watchRWish(match.receiverKey);
+    const n = renderWish($('matchWish'), rWish && rWish.text);
+    $('noWish').hidden = n > 0 || rWish === undefined;
+    const wAt = rWish && rWish.at && rWish.at.toMillis ? rWish.at.toMillis() : 0;
     const seenAt = store.get('wishSeen:' + match.receiverKey) || 0;
     $('wishMeta').textContent = '';
     if (wAt) {
@@ -351,11 +365,24 @@ async function autoSlot(m) {
 }
 
 let stopFor = null;
+function watchRWish(key) {
+  if (rWishFor === key) return;
+  if (stopRWish) { stopRWish(); stopRWish = null; }
+  rWishFor = key; rWish = undefined;
+  if (!key) return;
+  stopRWish = onSnapshot(doc(fb.db, 'wishes', key), s => { rWish = s.exists() ? s.data() : null; render(); },
+    () => { rWish = null; rWishFor = null; setTimeout(render, 3000); });
+}
+
 function watchMatch() {
   if (stopMatch) { stopMatch(); stopMatch = null; }
-  match = undefined;
+  if (stopMyWish) { stopMyWish(); stopMyWish = null; }
+  watchRWish(null);
+  match = undefined; myWish = undefined;
   const key = session && session.key;
   if (!key) return;
+  stopMyWish = onSnapshot(doc(fb.db, 'wishes', key), s => { myWish = s.exists() ? s.data() : null; render(); },
+    () => { myWish = null; render(); });
   stopFor = key;
   stopMatch = onSnapshot(doc(fb.db, 'matches', key), { includeMetadataChanges: true }, s => {
     if (s.metadata.fromCache && !s.exists()) return;
@@ -402,7 +429,7 @@ function openGift() {
 // ---------- join / pick ----------
 async function join(e) {
   e.preventDefault();
-  const name = cleanName($('nameIn').value), wish = '';
+  const name = cleanName($('nameIn').value);
   const key = nameKey(name);
   $('nameIn').removeAttribute('aria-invalid');
   if (!name || !key) { $('nameIn').setAttribute('aria-invalid', 'true'); $('nameIn').focus(); return say($('joinMsg'), t('nameMissing'), 'err'); }
@@ -416,7 +443,7 @@ async function join(e) {
   say($('joinMsg'), t('joining'));
   try {
     const b = writeBatch(fb.db);
-    b.set(doc(fb.db, 'names', key), { name, wish, createdAt: serverTimestamp(), ...(wish ? { wishAt: serverTimestamp() } : {}) });
+    b.set(doc(fb.db, 'names', key), { name, createdAt: serverTimestamp() });
     b.set(doc(fb.db, 'sessions', uid), { key });
     await b.commit();
     $('nameIn').value = '';
@@ -465,14 +492,49 @@ async function saveWish() {
   clearTimeout(saveTimer);
   const m = me(); if (!m) { saveTimer = null; return; }
   const wish = tidyWish($('wishEdit').value);
-  if (wish === (m.wish || '')) { saveTimer = null; $('saved').textContent = t('saved'); return; }
+  if (wish === (myWish ? myWish.text || '' : '') && !m.wish) { saveTimer = null; $('saved').textContent = t('saved'); return; }
   $('saved').textContent = t('saving');
   try {
-    await updateDoc(doc(fb.db, 'names', m.id), { wish, wishAt: serverTimestamp() });
+    await writeWish(m.id, wish);
     $('saved').textContent = state.drawn ? t('savedDrawn') : t('saved');
   } catch { $('saved').textContent = t('saveFail'); setTimeout(saveWish, 4000); }
   finally { saveTimer = null; }
 }
+// the text goes to wishes/{key} (private); names only says whether there is one
+function writeWish(key, text) {
+  const b = writeBatch(fb.db);
+  b.set(doc(fb.db, 'wishes', key), { text, at: serverTimestamp() });
+  b.update(doc(fb.db, 'names', key), { wish: deleteField(), hasWish: !!text.trim(), wishAt: serverTimestamp() });
+  return b.commit();
+}
+// lists written before wishes became private: move them out of the public names doc
+async function migrateWish(m) {
+  migrating = true; migratedFor = m.id;
+  try { await writeWish(m.id, m.wish); } catch (e) { console.warn('migrate failed', e); }
+  finally { migrating = false; }
+}
+
+// ---------- organizer overview ----------
+function renderOrg(m) {
+  const box = $('orgCard');
+  box.hidden = !m.org;
+  if (!m.org) return;
+  const withList = names.filter(p => p.hasWish || (p.wish || '').trim()).length;
+  $('orgSum').textContent = t('orgSum', names.length, withList);
+  const ul = $('orgList'); ul.innerHTML = '';
+  for (const p of names) {
+    const li = document.createElement('li');
+    const has = p.hasWish || (p.wish || '').trim();
+    li.append(p.name + ' ');
+    const s = document.createElement('span');
+    s.className = 'pill ' + (has ? 'okp' : 'soft');
+    s.textContent = has ? t('pillWish') : t('pillNoWish');
+    li.append(s);
+    if (p.org) { const o = document.createElement('span'); o.className = 'pill'; o.textContent = t('pillOrg'); li.append(' ', o); }
+    ul.append(li);
+  }
+}
+
 window.addEventListener('beforeunload', e => { if (saveTimer) { saveWish(); e.preventDefault(); e.returnValue = ''; } });
 
 // ---------- two-tap confirms ----------
@@ -532,7 +594,7 @@ $('openBtn').onclick = openGift;
 $('hideBtn').onclick = () => { opened = false; render(); $('openBtn').focus(); };
 $('copyWishBtn').onclick = async () => {
   const r = match && names.find(p => p.id === match.receiverKey);
-  const ok = await copyText(t('listOf', r ? r.name : '', r && r.wish));
+  const ok = await copyText(t('listOf', r ? r.name : match ? match.receiverName : '', rWish && rWish.text));
   say($('meMsg'), ok ? t('copiedList') : t('copyFail'), ok ? 'ok' : 'err', 3000);
 };
 $('copyLinkBtn').onclick = async () => {

@@ -61,7 +61,19 @@ const SHOTS = process.env.SHOTS || '.';
   }
   ok(Object.entries(got).every(([g, r]) => r && r !== g) && new Set(Object.values(got)).size === 3, 'valid circle: ' + JSON.stringify(got));
   const bia = ppl['Bia'];
-  if (got['Bia'] === 'Caio') ok((await bia.textContent('#matchWish')).includes('Café'), 'receiver wish shown');
+  const wishOf = { 'Ana Souza': 'Livros', 'Bia': 'Meias', 'Caio': 'Café' };
+  for (const [n, p] of Object.entries(ppl)) await step('sees receiver wish (private doc): ' + n, () =>
+    p.waitForFunction(w => document.querySelector('#matchWish').textContent.includes(w), wishOf[got[n]], T));
+  await step('admin page shows no wish text', async () => {
+    const txt = await admin.textContent('#rows');
+    if (/Café|Meias|Livros/.test(txt)) throw new Error(txt); });
+  await step('admin makes Ana organizer, Ana sees the overview', async () => {
+    await admin.click('#rows li:has-text("Ana Souza") .orgbtn');
+    await ana.waitForSelector('#orgCard:not([hidden])', T);
+    await ana.waitForFunction(() => document.querySelectorAll('#orgList li').length === 3 && /3 com lista/.test(document.querySelector('#orgSum').textContent), null, T); });
+  await ana.evaluate(() => document.querySelector('#myWishCard').scrollIntoView());
+  await ana.screenshot({ path: SHOTS + '/e2e-org.png', fullPage: true });
+  await step('non-organizer has no overview', async () => { if (await bia.isVisible('#orgCard')) throw new Error('visible'); });
   await ana.screenshot({ path: SHOTS + '/e2e-match.png' });
 
   let dani;
