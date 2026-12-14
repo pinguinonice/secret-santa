@@ -47,9 +47,13 @@ const SHOTS = process.env.SHOTS || '.';
     await ppl['Bia'].waitForFunction(() => /Salvo/.test(document.querySelector('#saved').textContent), null, T); });
 
   await ana.screenshot({ path: SHOTS + '/e2e-waiting.png' });
-  await step('participant draws (two taps)', async () => {
-    await ppl['Caio'].waitForFunction(() => !document.querySelector('#drawBtn').disabled, null, T);
-    await ppl['Caio'].click('#drawBtn'); await ppl['Caio'].click('#drawBtn');
+  await step('participants see the count but no names', async () => {
+    await ana.waitForFunction(() => document.querySelector('#count').textContent.trim() === '3', null, T);
+    if (await ana.isVisible('#people')) throw new Error('names visible');
+    if (await ana.isVisible('#drawBtn')) throw new Error('draw button visible'); });
+  await step('admin draws (two taps)', async () => {
+    await admin.waitForFunction(() => !document.querySelector('#drawBtn').disabled, null, T);
+    await admin.click('#drawBtn'); await admin.click('#drawBtn');
     for (const p of Object.values(ppl)) await p.waitForSelector('#matchArea:not([hidden])', T); });
 
   const got = {};
@@ -70,6 +74,7 @@ const SHOTS = process.env.SHOTS || '.';
   await step('admin makes Ana organizer, Ana sees the overview', async () => {
     await admin.click('#rows li:has-text("Ana Souza") .orgbtn');
     await ana.waitForSelector('#orgCard:not([hidden])', T);
+    await ana.waitForSelector('#people li:has-text("Bia")', T);
     await ana.waitForFunction(() => document.querySelectorAll('#orgList li').length === 3 && /3 com lista/.test(document.querySelector('#orgSum').textContent), null, T); });
   await ana.evaluate(() => document.querySelector('#myWishCard').scrollIntoView());
   await ana.screenshot({ path: SHOTS + '/e2e-org.png', fullPage: true });
@@ -90,7 +95,7 @@ const SHOTS = process.env.SHOTS || '.';
 
   await step('same person on a 2nd device: pick name from the list', async () => {
     const p2 = await ctx(); await p2.goto(B + '?emu=' + EMU); await p2.waitForSelector('#v-start:not([hidden])', T);
-    await p2.click('#people button[aria-label="Sou Caio"]'); await p2.click('#pickYes');
+    await p2.fill('#nameIn', 'caio'); await p2.click('#joinBtn'); await p2.click('#pickYes');
     await p2.waitForSelector('#v-me:not([hidden])', T);
     if (await p2.isVisible('#openBtn')) await p2.click('#openBtn');
     await p2.waitForSelector('#opened:not([hidden])', T); });

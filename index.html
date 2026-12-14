@@ -6,16 +6,16 @@
 <title>Amigo Secreto 🎁</title>
 <meta name="description" content="Entre no amigo secreto da turma, deixe sua lista de desejos e descubra quem você tirou.">
 <meta name="theme-color" content="#b3172e">
-<link rel="icon" href="favicon.svg?v=9" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=10" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <header class="band"><div class="wrap">
   <nav class="langs" id="langs"></nav>
   <div class="hero" role="img" data-t-aria="heroAlt">
-    <img class="bg" src="scene.svg?v=9" alt="">
+    <img class="bg" src="scene.svg?v=10" alt="">
     <img class="st boy" src="art/boy.webp" alt="">
     <img class="st baby" src="art/baby.webp" alt="">
     <img class="st fly" src="art/arara-fly.webp" alt="">
@@ -53,6 +53,11 @@
       </div>
 
       <div id="v-start" hidden>
+        <div id="closedBox" hidden>
+          <h2 data-t="closedTitle"></h2>
+          <p data-t="closedText"></p>
+          <hr class="dash">
+        </div>
         <form id="joinForm" novalidate>
           <h2 id="joinTitle"></h2>
           <label for="nameIn" data-t="nameLabel"></label>
@@ -62,10 +67,11 @@
           </div>
           <div class="msg" id="joinMsg" role="status"></div>
         </form>
-        <div id="closedBox" hidden>
-          <h2 data-t="closedTitle"></h2>
-          <p data-t="closedText"></p>
+        <div id="pickConfirm" class="banner" hidden style="margin-top:14px">
+          <p id="pickQ"></p>
+          <div class="row" style="margin-top:8px"><button type="button" id="pickYes" data-t="pickYes"></button><button type="button" class="alt" id="pickNo" style="color:var(--ink)" data-t="pickNo"></button></div>
         </div>
+
       </div>
 
       <div id="v-me" hidden>
@@ -115,12 +121,6 @@
           <h2 class="big" id="myName" tabindex="-1"></h2>
           <img class="waitart" src="art/bell2.webp" width="110" height="114" alt="">
           <p id="waitText"></p>
-          <div id="drawBox" hidden>
-            <hr class="dash">
-            <h3 data-t="everyoneIn"></h3>
-            <div class="row"><button type="button" class="gold" id="drawBtn" data-t="drawNow"></button></div>
-            <div class="msg" id="drawMsg" role="status"></div>
-          </div>
         </div>
       </div>
     </section>
@@ -152,12 +152,7 @@
   <aside aria-labelledby="peopleTitle">
     <img class="perch" src="art/arara.webp" width="285" height="300" alt="">
     <h2 id="peopleTitle"><span class="count" id="count">0</span> <span id="countLabel"></span></h2>
-    <p class="side-note" id="pickNote" hidden data-t-html="pickNote"></p>
     <ul class="people" id="people" aria-live="off"></ul>
-    <div id="pickConfirm" class="banner" hidden style="margin-top:14px">
-      <p id="pickQ"></p>
-      <div class="row" style="margin-top:8px"><button type="button" id="pickYes" data-t="pickYes"></button><button type="button" class="alt" id="pickNo" style="color:var(--ink)" data-t="pickNo"></button></div>
-    </div>
     <p class="side-note" id="statusLine"></p>
   </aside>
 </main>
@@ -167,10 +162,10 @@
 
 <script type="module">
 import {
-  init, $, nameKey, cleanName, tidyWish, say, store, runDraw, slotIn, takeOut,
+  init, $, nameKey, cleanName, tidyWish, say, store, slotIn, takeOut,
   renderInfo, renderWish, countdownText, confetti, copyText, reduceMotion, watchOnline
-} from './common.js?v=9';
-import { t, initI18n, onLang } from './i18n.js?v=9';
+} from './common.js?v=10';
+import { t, initI18n, onLang } from './i18n.js?v=10';
 initI18n();
 watchOnline();
 import {
@@ -230,31 +225,22 @@ function renderHeader() {
 
 function renderPeople() {
   const m = me();
+  const org = !!(m && m.org);          // only organizers see the names; everyone else just the count
   $('count').textContent = names.length;
   $('countLabel').textContent = names.length === 1 ? t('person1') : t('personN');
   const ul = $('people'); ul.innerHTML = '';
-  const picking = !m && current === 'v-start' || current === 'v-removed';
-  ul.classList.toggle('pick', picking);
-  $('pickNote').hidden = !(picking && names.length > 0);
+  ul.hidden = !org && names.length > 0;
   if (names.length === 0) {
-    for (const x of [t('ghostFirst')]) { const li = document.createElement('li'); li.className = 'ghost'; li.textContent = x; ul.append(li); }
+    const li = document.createElement('li'); li.className = 'ghost'; li.textContent = t('ghostFirst'); ul.append(li);
   }
-  for (const p of names) {
+  if (org) for (const p of names) {
     const li = document.createElement('li');
     if (!known.has(p.id) && got.names && known.size) li.classList.add('fresh');
-    known.add(p.id);
-    if (picking) {
-      const b = document.createElement('button');
-      b.type = 'button'; b.textContent = p.name;
-      b.setAttribute('aria-label', t('iAm', p.name));
-      b.onclick = () => askPick(p);
-      li.append(b);
-    } else {
-      li.textContent = p.name + (m && p.id === m.id ? t('youTag') : '');
-      if (m && p.id === m.id) li.classList.add('me');
-    }
+    li.textContent = p.name + (p.id === m.id ? t('youTag') : '');
+    if (p.id === m.id) li.classList.add('me');
     ul.append(li);
   }
+  names.forEach(p => known.add(p.id));
   const n = names.length;
   $('statusLine').textContent = state.drawn
     ? (state.signupOpen ? t('statusDrawnOpen') : t('statusDrawn'))
@@ -281,9 +267,9 @@ function render() {
       show('v-removed');
     } else {
       const open = state.signupOpen;
-      $('joinForm').hidden = !open;
       $('closedBox').hidden = open;
-      $('joinTitle').textContent = state.drawn ? t('joinTitleLate') : t('joinTitle');
+      $('joinTitle').textContent = !open ? t('backTitle') : state.drawn ? t('joinTitleLate') : t('joinTitle');
+      $('joinBtn').textContent = open ? t('joinBtn') : t('backBtn');
       if (current !== 'v-start') show('v-start');
     }
     $('myWishCard').hidden = true;
@@ -340,10 +326,6 @@ function render() {
       ? t('waitPre')
       : match === undefined || slotting ? t('waitSlotting')
       : t('waitLate');
-    const canDraw = !state.drawn && names.length >= 3;
-    $('drawBox').hidden = state.drawn;
-    $('drawBtn').disabled = !canDraw;
-    if (!armed.draw) $('drawBtn').textContent = canDraw ? t('drawNowN', names.length) : t('missingN', 3 - names.length);
     if (state.drawn && match === null && !slotting) autoSlot(m);
   }
   renderPeople();
@@ -439,6 +421,7 @@ async function join(e) {
     askPick(dup);
     return;
   }
+  if (!state.signupOpen) return say($('joinMsg'), t('notFound'), 'err');
   $('joinBtn').disabled = true;
   say($('joinMsg'), t('joining'));
   try {
@@ -546,17 +529,6 @@ function arm(id, label, ms = 5000) {
   b.textContent = label; b.classList.add('armed');
   return false;
 }
-armed.draw = null;
-
-async function draw() {
-  if (!armed.drawBtn) { arm('drawBtn', t('confirmDraw', names.length)); armed.draw = true; return; }
-  arm('drawBtn'); armed.draw = null;
-  $('drawBtn').disabled = true;
-  say($('drawMsg'), t('drawing'));
-  try { await runDraw(fb.db, names); say($('drawMsg'), ''); }
-  catch (e) { say($('drawMsg'), e.message === 'already' ? t('drewAlready') : e.message === 'few' ? t('needThree') : t('retry'), e.message === 'already' ? 'ok' : 'err', 6000); }
-  finally { $('drawBtn').disabled = false; render(); }
-}
 
 async function leave() {
   const m = me(); if (!m) return;
@@ -587,7 +559,6 @@ $('pickNo').onclick = () => { $('pickConfirm').hidden = true; pickKey = null; };
 $('rejoinBtn').onclick = async () => { store.del('myKey'); store.del('last'); try { await deleteDoc(doc(fb.db, 'sessions', uid)); } catch {} };
 $('wishEdit').addEventListener('input', queueSave);
 $('wishEdit').addEventListener('blur', () => { if (saveTimer) saveWish(); });
-$('drawBtn').onclick = draw;
 $('leaveBtn').onclick = leave;
 $('logoutBtn').onclick = logout;
 $('openBtn').onclick = openGift;
