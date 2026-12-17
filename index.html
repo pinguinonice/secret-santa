@@ -6,16 +6,16 @@
 <title>Amigo Secreto 🎁</title>
 <meta name="description" content="Entre no amigo secreto da turma, deixe sua lista de desejos e descubra quem você tirou.">
 <meta name="theme-color" content="#b3172e">
-<link rel="icon" href="favicon.svg?v=10" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=11" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <header class="band"><div class="wrap">
   <nav class="langs" id="langs"></nav>
   <div class="hero" role="img" data-t-aria="heroAlt">
-    <img class="bg" src="scene.svg?v=10" alt="">
+    <img class="bg" src="scene.svg?v=11" alt="">
     <img class="st boy" src="art/boy.webp" alt="">
     <img class="st baby" src="art/baby.webp" alt="">
     <img class="st fly" src="art/arara-fly.webp" alt="">
@@ -164,8 +164,8 @@
 import {
   init, $, nameKey, cleanName, tidyWish, say, store, slotIn, takeOut,
   renderInfo, renderWish, countdownText, confetti, copyText, reduceMotion, watchOnline
-} from './common.js?v=10';
-import { t, initI18n, onLang } from './i18n.js?v=10';
+} from './common.js?v=11';
+import { t, initI18n, onLang } from './i18n.js?v=11';
 initI18n();
 watchOnline();
 import {
@@ -398,6 +398,9 @@ function openGift() {
   const finish = () => {
     opened = true; setBanner(null);
     store.set('opened:' + match.receiverKey, true);
+    // remember who we unwrapped now, so an older draw stored in this browser
+    // (e.g. after the draw was redone) can't keep closing the gift again
+    store.set('last', { r: match.receiverKey, round: match.round || 0 });
     render();
     $('matchName').focus({ preventScroll: true });
     $('matchArea').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
