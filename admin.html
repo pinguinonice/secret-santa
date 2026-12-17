@@ -6,16 +6,16 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#b3172e">
 <title>Amigo Secreto · Painel</title>
-<link rel="icon" href="favicon.svg?v=11" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=12" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <header class="band" style="padding-bottom:28px"><div class="wrap">
   <nav class="langs" id="langs"></nav>
   <div class="hero mini" role="img" data-t-aria="heroAlt">
-    <img class="bg" src="scene.svg?v=11" alt="">
+    <img class="bg" src="scene.svg?v=12" alt="">
     <img class="st boy" src="art/boy.webp" alt="">
     <img class="st baby" src="art/baby.webp" alt="">
     <img class="st fly" src="art/arara-fly.webp" alt="">
@@ -117,8 +117,9 @@
 </div></main>
 
 <script type="module">
-import { init, EMU, $, say, runDraw, slotIn, takeOut, copyText, fmtDate, confetti, watchOnline } from './common.js?v=11';
-import { t, initI18n, onLang, locale } from './i18n.js?v=11';
+import { init, EMU, $, say, runDraw, slotIn, takeOut, copyText, fmtDate, confetti, watchOnline } from './common.js?v=12';
+import { t, initI18n, onLang, locale } from './i18n.js?v=12';
+import './motion.js?v=12';
 initI18n();
 document.title = t('adminTitle');
 watchOnline();

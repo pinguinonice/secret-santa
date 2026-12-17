@@ -6,6 +6,7 @@ Secret Santa sign-up and draw. Static pages on GitHub Pages, data in Firebase (F
 - `admin.html` – organizer page (Google login): share link / WhatsApp invite, budget/date/place, open/close sign-up, draw, remove people, undo the draw, reveal pairs, and mark participants as organizers (their own page then shows who joined and who has a wish list).
 - `i18n.js` – all texts in Portuguese (default), English, German and Spanish; the flag buttons switch and the choice is remembered per device (`?lang=de` also works).
 - `scene.svg`, `favicon.svg` – the hand-drawn header scene (tree, Serra, arara, bananas, little angels) and the tab icon.
+- `motion.js` – decorative movement: stickers pop in and sway while scrolling, ornaments drift by, taps and successes throw stars and holly (off with reduced motion).
 - `firestore.rules` – security rules. Replace `ADMIN_EMAIL` with the organizer's Google account before pasting them into the Firebase console. All security lives here.
 - `config.js` – the Firebase web config (not secret).
 - `vendor/firebase.js` – Firebase JS SDK 10.14.1, bundled from `tools/firebase-entry.js`.

@@ -268,3 +268,13 @@ aside .perch{position:absolute;top:-62px;right:-8px;width:112px;height:auto;poin
 #waitArea .row{justify-content:center}
 header .steps{margin-top:14px}
 @media(max-width:560px){header .steps{flex-wrap:nowrap;gap:4px}header .steps li{font-size:12.5px;padding:4px 8px;white-space:nowrap}}
+
+/* ---------- motion.js: scroll + tap animations (only without reduced motion) ---------- */
+.fx{position:fixed;left:0;top:0;height:auto;pointer-events:none;z-index:60;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+@media(prefers-reduced-motion:no-preference){
+  .rv{opacity:0;translate:0 26px;transition:opacity .6s ease,translate .7s cubic-bezier(.2,.9,.3,1.2)}
+  .rv.in{opacity:1;translate:0 0}
+  .rv.stk{translate:0 0;scale:.35;transition:opacity .4s ease,scale .8s cubic-bezier(.3,1.7,.5,1)}
+  .rv.stk.in{scale:1}
+  .bough,.bluebird,aside .perch{rotate:var(--sway,0deg)}
+}
